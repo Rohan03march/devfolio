@@ -187,23 +187,45 @@ const Navigation = ({ theme = 'dark', onToggleTheme }) => {
             </button>
           </div>
 
-          {/* Mobile Toggle */}
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label="Toggle menu"
-            style={{
-              display: 'none',
-              background: 'rgba(255, 255, 255, 0.08)',
-              border: '1px solid rgba(255, 255, 255, 0.12)',
-              color: 'var(--text-primary)',
-              cursor: 'pointer',
-              padding: '0.55rem',
-              borderRadius: '999px',
-            }}
-            className="mobile-toggle"
-          >
-            {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
-          </button>
+          {/* Mobile Actions: Theme Toggle + Menu Button */}
+          <div style={{ display: 'none', alignItems: 'center', gap: '0.45rem' }} className="mobile-actions">
+            <button
+              onClick={(e) => onToggleTheme?.(e)}
+              aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+              style={{
+                width: '36px',
+                height: '36px',
+                borderRadius: '999px',
+                background: 'var(--primary-color)',
+                border: '1px solid var(--border-subtle)',
+                color: 'var(--text-primary)',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+              }}
+            >
+              {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+            </button>
+
+            <button
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              aria-label="Toggle menu"
+              style={{
+                background: 'var(--bg-muted)',
+                border: '1px solid var(--border-subtle)',
+                color: 'var(--text-primary)',
+                cursor: 'pointer',
+                padding: '0.55rem',
+                borderRadius: '999px',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+            </button>
+          </div>
         </div>
       </motion.header>
 
@@ -267,7 +289,7 @@ const Navigation = ({ theme = 'dark', onToggleTheme }) => {
       <style>{`
         @media (max-width: 820px) {
           .desktop-only { display: none !important; }
-          .mobile-toggle { display: inline-flex !important; }
+          .mobile-actions { display: inline-flex !important; }
         }
         .nav-item-link:hover {
           color: var(--text-primary) !important;
