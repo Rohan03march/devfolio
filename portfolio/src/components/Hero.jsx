@@ -874,11 +874,11 @@ const Hero = () => {
         }
         @media (max-width: 768px) {
           .hero-section {
-            padding-top: 4.5rem !important;
+            padding-top: 5.75rem !important;
           }
           .hero-split {
-            gap: 1.1rem !important;
-            padding-bottom: 1rem !important;
+            gap: 1rem !important;
+            padding-bottom: 0.9rem !important;
           }
           .hero-bento-grid {
             gap: 0.65rem !important;
