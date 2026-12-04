@@ -874,26 +874,27 @@ const Hero = () => {
         }
         @media (max-width: 768px) {
           .hero-section {
-            padding-top: 5.75rem !important;
+            min-height: auto !important;
+            padding-top: 6.5rem !important;
           }
           .hero-split {
-            gap: 1rem !important;
-            padding-bottom: 0.9rem !important;
+            gap: 2.25rem !important;
+            padding-bottom: 2.5rem !important;
           }
           .hero-bento-grid {
-            gap: 0.65rem !important;
+            gap: 0.85rem !important;
           }
           .hero-bento-grid .bento-card {
-            min-height: 112px !important;
-            padding: 0.95rem !important;
-            border-radius: 16px !important;
+            min-height: 140px !important;
+            padding: 1.35rem !important;
+            border-radius: 20px !important;
           }
           .hero-bento-col-2 {
             margin-top: 0 !important;
-            gap: 0.65rem !important;
+            gap: 0.85rem !important;
           }
           .hero-marquee {
-            padding: 0.7rem 0 !important;
+            padding: 0.9rem 0 !important;
           }
         }
       `}</style>
