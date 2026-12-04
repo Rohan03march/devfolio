@@ -1,6 +1,6 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { ExternalLink, Github, ArrowRight, Shield, Apple, Smartphone } from 'lucide-react';
+import React, { useRef } from 'react';
+import { motion, useScroll, useTransform, useSpring } from 'framer-motion';
+import { ExternalLink, Github, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 import iskconImg from '../assets/projectsImages/ISKCONpilgrimage.jpg';
@@ -21,438 +21,327 @@ const projects = [
   {
     title: 'ISKCON Pilgrimage',
     description:
-      'A comprehensive mobile application designed to enhance the pilgrimage experience for devotees. The app serves as a digital companion, providing seamless access to temple information, darshan schedules, festival details, and community features.',
-    tech: ['REACT_NATIVE', 'Firebase', 'Notify', 'RAZORPAY'],
+      'A comprehensive mobile application designed to enhance the pilgrimage experience for devotees. Provides seamless access to temple information, darshan schedules, festival details, and community features.',
+    tech: ['React Native', 'Firebase', 'Notify', 'Razorpay'],
     image: iskconImg,
-    id: 'BP-08',
-    stability: '99.4%',
     playStore: 'https://play.google.com/store/search?q=iskcon+pilgrimage&c=apps&hl=en_IN',
-    appStore: 'https://apps.apple.com/in/app/iskcon-pilgrimage/id6503705676'
+    appStore: 'https://apps.apple.com/in/app/iskcon-pilgrimage/id6503705676',
   },
   {
     title: 'Brihat Mridanga',
     description:
-      'A comprehensive mobile application designed to enhance the book marathon experience for devotees. The app serves as a digital companion, providing seamless access to book marathon information, schedules, and community features.',
-    tech: ['REACT_NATIVE', 'Firebase', 'Notify', 'RAZORPAY'],
+      'A comprehensive mobile application designed to enhance the book marathon experience for devotees, offering seamless access to marathon schedules, tracking, and community features.',
+    tech: ['React Native', 'Firebase', 'Notify', 'Razorpay'],
     image: bookImg,
-    id: 'BP-08',
-    stability: '99.4%',
     playStore: 'https://play.google.com/store/apps/details?id=org.iskblr.brihat.mridanga&hl=en_IN',
-    appStore: 'https://apps.apple.com/in/app/brihat-mridanga/id6738488694'
+    appStore: 'https://apps.apple.com/in/app/brihat-mridanga/id6738488694',
   },
   {
     title: 'Expense Splitter',
     description:
       'Built an expense splitter app to manage shared expenses, calculate balances, and track payments between multiple users in real time.',
-    tech: ['REACT NATIVE', 'Firebase', 'Cloudnary'],
+    tech: ['React Native', 'Firebase', 'Cloudinary'],
     image: expenseSplitterImg,
-    id: 'BP-08',
-    stability: '99.4%',
     github: 'https://github.com/Rohan03march/expenseSpitter',
   },
   {
     title: 'HYPEKART',
     description:
       'Full-featured e-commerce mobile app with authentication, product management, cart, orders and Razorpay payments using Clerk and Supabase.',
-    tech: ['REACT_NATIVE', 'SUPABASE', 'CLERK', 'RAZORPAY'],
+    tech: ['React Native', 'Supabase', 'Clerk', 'Razorpay'],
     image: hypekartImg,
-    id: 'BP-08',
-    stability: '99.4%',
     github: 'https://github.com/yourusername/hypekart',
   },
   {
     title: 'Huddle',
     description:
-      'Developed a social media application called Huddle where users can create profiles, share posts, upload images, like and comment on posts, and connect with other users. The app focuses on clean UI, real-time interactions, and smooth user experience.',
-    tech: ['REACT Native', 'Convex', 'Clerk'],
+      'Social media application where users can create profiles, share posts, upload images, like and comment on posts, and connect with other users in real time.',
+    tech: ['React Native', 'Convex', 'Clerk'],
     image: huddleImg,
-    id: 'BP-24',
-    stability: '99.9%',
     github: 'https://github.com/Rohan03march/Huddle-',
   },
   {
-    title: 'Expense tracker',
+    title: 'Expense Tracker',
     description:
-      'Developed an expense tracker application to help users record daily expenses, categorize spending, and track overall financial activity with a simple and user-friendly interface.',
-    tech: ['REACT Native', 'firebase', 'Cloudnary'],
+      'Mobile expense tracker helping users record daily expenses, categorize spending, and monitor overall financial activity with a clean interface.',
+    tech: ['React Native', 'Firebase', 'Cloudinary'],
     image: expenseTrackerImg,
-    id: 'BP-24',
-    stability: '99.9%',
     github: 'https://github.com/Rohan03march/expenseTrackerApp',
   },
   {
     title: 'Ironnrootfitness',
     description:
-      'Developed a fitness business website for Ironnrootfitness to showcase training programs, services, and contact information. The website helps users explore fitness plans and connect with the trainer online.',
-    tech: ['REACT Native', 'firebase', 'Cloudnary'],
+      'Fitness business website showcasing training programs, services, and contact information so clients can explore plans and connect online.',
+    tech: ['React Native', 'Firebase', 'Cloudinary'],
     image: ironrootImg,
-    id: 'BP-24',
-    stability: '99.9%',
     github: 'https://github.com/Rohan03march/Ironnrootfitness',
     live: 'https://ironnrootfitness.com',
   },
   {
-    title: 'Make a wish',
+    title: 'Make a Wish',
     description:
-      'Developed an online chocolate e-commerce website where users can browse products, place orders, and make secure payments. The platform includes product listings, cart functionality, and online payment integration.',
-    tech: ['Nextjs', 'Typescript', 'MongoDB', 'Cloudnary', 'razorpay'],
+      'Online chocolate e-commerce platform with product browsing, cart management, and integrated Razorpay checkout.',
+    tech: ['Next.js', 'TypeScript', 'MongoDB', 'Cloudinary', 'Razorpay'],
     image: makeawishImg,
-    id: 'BP-24',
-    stability: '99.9%',
     github: 'https://github.com/Rohan03march/makeawish',
-    live: 'https://mymakeawish.vercel.app'
+    live: 'https://mymakeawish.vercel.app',
   },
   {
     title: 'Source One',
     description:
-      'Developed a company website for a manpower and recruitment firm to showcase services, company information, and contact details, helping clients connect and explore recruitment solutions.',
-    tech: ['HTML', 'CSS', 'JAVASCRIPT'],
+      'Corporate website for a manpower and recruitment firm showcasing services, company profile, and client contact workflows.',
+    tech: ['HTML', 'CSS', 'JavaScript'],
     image: sourceoneImg,
-    id: 'BP-24',
-    stability: '99.9%',
     github: 'https://github.com/Rohan03march/SourceoneWeb',
-    live: 'https://sourceone.in'
+    live: 'https://sourceone.in',
   },
   {
     title: 'AMS',
     description:
-      'Developed a social media application called Huddle where users can create profiles, share posts, upload images, like and comment on posts, and connect with other users. The app focuses on clean UI, real-time interactions, and smooth user experience.',
-    tech: ['HTML', 'CSS', 'JAVASCRIPT', 'firebase', 'razorpay'],
+      'Asset management system web application built with clean UI, real-time data handling, and integrated payment workflows.',
+    tech: ['HTML', 'CSS', 'JavaScript', 'Firebase', 'Razorpay'],
     image: amsImg,
-    id: 'BP-24',
-    stability: '99.9%',
     github: 'https://github.com/Rohan03march/AMS',
-    live: 'https://assethub-one.vercel.app'
+    live: 'https://assethub-one.vercel.app',
   },
   {
     title: 'HyperNow - Logistics',
     description:
-      'Built a responsive company website for a Hypernow logistics and quick commerce platform, showcasing services, business solutions, and user-focused design.',
-    tech: ['REACT', 'TAILWIND CSS', 'Email.js'],
+      'Responsive company website for a logistics and quick-commerce platform showcasing services and business solutions.',
+    tech: ['React', 'Tailwind CSS', 'EmailJS'],
     image: hypernowImg,
-    id: 'BP-24',
-    stability: '99.9%',
     github: 'https://github.com/Rohan03march/Hypernow',
-    live: 'https://hypernow.co.in'
+    live: 'https://hypernow.co.in',
   },
 ];
 
-const ProjectCard = ({ project, index }) => (
-  <motion.div
-    initial={{ opacity: 0, y: 30 }}
-    whileInView={{ opacity: 1, y: 0 }}
-    viewport={{ once: true }}
-    transition={{
-      duration: 0.8,
-      ease: [0.16, 1, 0.3, 1],
-      delay: index * 0.1,
-    }}
-    className="hologram-card technical-border"
-    style={{
-      overflow: 'hidden',
-      height: '100%',
-      display: 'flex',
-      flexDirection: 'column',
-      position: 'relative',
-    }}
-  >
-    <div className="scanner-line" />
+const actionPillStyle = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '0.45rem',
+  padding: '0.55rem 1rem',
+  borderRadius: '999px',
+  background: 'var(--primary-color)',
+  border: '1px solid var(--border-subtle)',
+  color: 'var(--text-primary)',
+  fontSize: '0.82rem',
+  fontWeight: 600,
+  textDecoration: 'none',
+  transition: 'background 0.2s ease, border-color 0.2s ease',
+};
 
-    {/* Image */}
-    <div
-      style={{
-        height: 'clamp(280px, 45vh, 250px)',
-        overflow: 'hidden',
-        position: 'relative',
-        borderBottom: '1px solid rgba(0, 245, 255, 0.1)',
-      }}
-    >
-      <img
-        src={project.image}
-        alt={project.title}
-        style={{
-          width: '100%',
-          height: '100%',
-          objectFit: 'cover',
-        }}
-      />
+const ProjectRow = ({ project, index }) => {
+  const rowRef = useRef(null);
+  const isReversed = index % 2 === 1;
 
-      <div
-        style={{
-          position: 'absolute',
-          inset: 0,
-          background:
-            'linear-gradient(to bottom, transparent 60%, rgba(2, 2, 4, 0.8))',
-        }}
-      />
+  const { scrollYProgress } = useScroll({
+    target: rowRef,
+    offset: ['start end', 'end start'],
+  });
 
-      {/* Top Label */}
-      <div
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 90,
+    damping: 24,
+    restDelta: 0.001,
+  });
+
+  // Subtle image & card parallax
+  const imgY = useTransform(smoothProgress, [0, 1], ['-10%', '10%']);
+  const cardY = useTransform(smoothProgress, [0, 1], [isReversed ? 35 : 20, isReversed ? -35 : -20]);
+
+  return (
+    <motion.div style={{ y: cardY }}>
+      <motion.div
+        ref={rowRef}
+        initial={{ opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: '-60px' }}
+        transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+        className="bento-card project-showcase-row"
         style={{
-          position: 'absolute',
-          top: '1rem',
-          left: '1rem',
-          display: 'flex',
+          padding: 'clamp(1.25rem, 3vw, 2rem)',
+          display: 'grid',
+          gridTemplateColumns: '1.1fr 1fr',
+          gap: 'clamp(1.5rem, 4vw, 3rem)',
           alignItems: 'center',
-          gap: '0.5rem',
         }}
       >
-
-      </div>
-
-      {/* Icons */}
-      <div
-        style={{
-          position: 'absolute',
-          bottom: '1rem',
-          right: '1rem',
-          display: 'flex',
-          gap: '0.8rem',
-        }}
-      >
-        {project.github && (
-          <a
-            href={project.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hologram-card"
-            style={{
-              padding: '0.4rem',
-              background: 'rgba(2, 2, 4, 0.6)',
-              border: '1px solid rgba(0, 245, 255, 0.3)',
-            }}
-          >
-            <Github size={14} style={{ color: '#00f5ff' }} />
-          </a>
-        )}
-
-        {project.playStore && (
-          <a
-            href={project.playStore}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hologram-card"
-            title="Google Play Store"
-            style={{
-              padding: '0.4rem',
-              background: 'rgba(2, 2, 4, 0.6)',
-              border: '1px solid rgba(0, 245, 255, 0.3)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center'
-            }}
-          >
-            <img src={playStoreIcon} alt="Play Store" style={{ width: '14px', height: '14px', objectFit: 'contain' }} />
-          </a>
-        )}
-
-        {project.appStore && (
-          <a
-            href={project.appStore}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hologram-card"
-            title="Apple App Store"
-            style={{
-              padding: '0.4rem',
-              background: 'rgba(2, 2, 4, 0.6)',
-              border: '1px solid rgba(0, 245, 255, 0.3)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center'
-            }}
-          >
-            <img src={appStoreIcon} alt="App Store" style={{ width: '14px', height: '14px', objectFit: 'contain' }} />
-          </a>
-        )}
-
-        {project.live && (
-          <a
-            href={project.live}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hologram-card"
-            style={{
-              padding: '0.4rem',
-              background: 'rgba(2, 2, 4, 0.6)',
-              border: '1px solid rgba(0, 245, 255, 0.3)',
-            }}
-          >
-            <ExternalLink size={14} style={{ color: '#00f5ff' }} />
-          </a>
-        )}
-      </div>
-    </div>
-
-    {/* Content */}
-    <div
-      style={{
-        padding: '1.5rem',
-        flex: 1,
-        display: 'flex',
-        flexDirection: 'column',
-      }}
-    >
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          marginBottom: '0.8rem',
-        }}
-      >
-        <h3
-          className="mono"
-          style={{ fontSize: '1.1rem', fontWeight: 900, color: '#fff' }}
+        {/* Image Frame */}
+        <div
+          style={{
+            order: isReversed ? 2 : 1,
+            borderRadius: '16px',
+            overflow: 'hidden',
+            height: 'clamp(230px, 32vw, 340px)',
+            background: 'var(--bg-muted)',
+            position: 'relative',
+          }}
+          className="project-showcase-media"
         >
-          {project.title}
-        </h3>
-        <span
-          className="mono"
-          style={{ fontSize: '0.6rem', color: '#00f5ff', opacity: 0.6 }}
-        >
-          STBL_{project.stability}
-        </span>
-      </div>
-
-      <p
-        style={{
-          color: 'var(--text-secondary)',
-          marginBottom: '1.5rem',
-          fontSize: '0.85rem',
-          lineHeight: '1.6',
-          flex: 1,
-        }}
-      >
-        {project.description}
-      </p>
-
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          gap: '0.5rem',
-          borderTop: '1px solid rgba(0, 245, 255, 0.05)',
-          paddingTop: '1rem',
-        }}
-      >
-        {project.tech.map((t) => (
-          <span
-            key={t}
-            className="mono"
+          <motion.img
+            src={project.image}
+            alt={project.title}
             style={{
-              padding: '2px 8px',
-              background: 'rgba(0, 245, 255, 0.05)',
-              border: '1px solid rgba(0, 245, 255, 0.1)',
-              fontSize: '0.6rem',
-              color: '#00f5ff',
+              width: '100%',
+              height: '115%',
+              objectFit: 'cover',
+              y: imgY,
             }}
-          >
-            {t}
+          />
+        </div>
+
+        {/* Content */}
+        <div
+          style={{
+            order: isReversed ? 1 : 2,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '1rem',
+          }}
+          className="project-showcase-content"
+        >
+          <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--accent-color)' }}>
+            {String(index + 1).padStart(2, '0')}
           </span>
-        ))}
-      </div>
-    </div>
-  </motion.div>
-);
+
+          <h3 style={{ fontSize: 'clamp(1.45rem, 2.8vw, 2rem)', fontWeight: 800, letterSpacing: '-0.02em', color: 'var(--text-primary)' }}>
+            {project.title}
+          </h3>
+
+          <p style={{ color: 'var(--text-secondary)', fontSize: '0.96rem', lineHeight: 1.7 }}>
+            {project.description}
+          </p>
+
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem', marginTop: '0.25rem' }}>
+            {project.tech.map((t) => (
+              <span
+                key={t}
+                style={{
+                  padding: '0.28rem 0.72rem',
+                  background: 'var(--primary-color)',
+                  border: '1px solid var(--border-subtle)',
+                  borderRadius: '999px',
+                  fontSize: '0.76rem',
+                  fontWeight: 500,
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                {t}
+              </span>
+            ))}
+          </div>
+
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem', marginTop: '0.6rem' }}>
+            {project.live && (
+              <a
+                href={project.live}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ ...actionPillStyle, background: 'var(--btn-solid-bg)', color: 'var(--btn-solid-text)', borderColor: 'transparent' }}
+              >
+                Live Demo <ExternalLink size={14} />
+              </a>
+            )}
+            {project.github && (
+              <a href={project.github} target="_blank" rel="noopener noreferrer" style={actionPillStyle}>
+                <Github size={14} /> Code
+              </a>
+            )}
+            {project.playStore && (
+              <a href={project.playStore} target="_blank" rel="noopener noreferrer" style={actionPillStyle}>
+                <img src={playStoreIcon} alt="Play Store" style={{ width: '14px', height: '14px', objectFit: 'contain' }} />
+                Play Store
+              </a>
+            )}
+            {project.appStore && (
+              <a href={project.appStore} target="_blank" rel="noopener noreferrer" style={actionPillStyle}>
+                <img src={appStoreIcon} alt="App Store" style={{ width: '14px', height: '14px', objectFit: 'contain' }} />
+                App Store
+              </a>
+            )}
+          </div>
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+};
 
 const Projects = ({ limit }) => {
   const displayedProjects = limit ? projects.slice(0, limit) : projects;
 
   return (
-    <section
-      id="projects"
-      className="section container"
-      style={{ position: 'relative' }}
-    >
+    <section id="projects" className="section container" style={{ position: 'relative' }}>
       <div
         style={{
-          marginBottom: '5rem',
-          textAlign: 'center',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'flex-end',
+          flexWrap: 'wrap',
+          gap: '1.5rem',
+          marginBottom: '3.5rem',
         }}
       >
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '1rem',
-            marginBottom: '1.5rem',
-          }}
-        >
-          <Shield size={16} style={{ color: '#00f5ff' }} />
-          <span
-            className="mono"
+        <div>
+          <span className="section-label" style={{ display: 'inline-block', marginBottom: '0.75rem' }}>
+            Selected Work
+          </span>
+          <h2
             style={{
-              color: '#00f5ff',
+              fontSize: 'clamp(2.2rem, 4.8vw, 3.5rem)',
               fontWeight: 800,
-              letterSpacing: '0.3em',
-              fontSize: '0.7rem',
+              letterSpacing: '-0.03em',
+              color: 'var(--text-primary)',
             }}
           >
-            INTELLIGENCE_REPOSITORY
-          </span>
+            Featured{' '}
+            <span className="editorial-serif" style={{ color: 'var(--accent-color)', fontSize: '1.08em' }}>
+              projects.
+            </span>
+          </h2>
         </div>
 
-        <h2
-          style={{
-            fontSize: 'clamp(2.5rem, 6vw, 4.5rem)',
-            fontWeight: 900,
-            letterSpacing: '-0.04em',
-            color: '#fff',
-          }}
-        >
-          Classified{' '}
-          <span className="text-glow" style={{ color: '#00f5ff' }}>
-            Projects.
-          </span>
-        </h2>
-      </div>
-
-      <div
-        className="projects-grid"
-        style={{
-          maxWidth: '1200px',
-          margin: '0 auto',
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-          gap: '2.5rem',
-        }}
-      >
-        {displayedProjects.map((project, index) => (
-          <ProjectCard
-            key={project.title}
-            project={project}
-            index={index}
-          />
-        ))}
-      </div>
-
-      {limit && (
-        <div style={{ textAlign: 'center', marginTop: '5rem' }}>
+        {limit && (
           <Link
             to="/projects"
-            className="hologram-card technical-border"
             style={{
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '1rem',
-              padding: '1.2rem 3rem',
-              color: '#00f5ff',
-              fontWeight: 800,
+              gap: '0.55rem',
+              padding: '0.85rem 1.65rem',
+              borderRadius: '999px',
+              background: 'var(--bg-surface)',
+              border: '1px solid var(--border-strong)',
+              color: 'var(--text-primary)',
+              fontWeight: 600,
               textDecoration: 'none',
-              fontFamily: 'var(--font-mono)',
-              textTransform: 'uppercase',
-              letterSpacing: '0.15em',
-              fontSize: '0.8rem',
-              background: 'rgba(0, 245, 255, 0.05)',
-              boxShadow: '0 0 20px rgba(0, 245, 255, 0.1)',
+              fontSize: '0.9rem',
+              transition: 'background 0.2s ease',
             }}
           >
-            Access_Full_Archives <ArrowRight size={18} />
+            View All ({projects.length}) <ArrowRight size={16} />
           </Link>
-        </div>
-      )}
+        )}
+      </div>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
+        {displayedProjects.map((project, index) => (
+          <ProjectRow key={project.title} project={project} index={index} />
+        ))}
+      </div>
+
+      <style>{`
+        @media (max-width: 860px) {
+          .project-showcase-row {
+            grid-template-columns: 1fr !important;
+          }
+          .project-showcase-media {
+            order: 1 !important;
+          }
+          .project-showcase-content {
+            order: 2 !important;
+          }
+        }
+      `}</style>
     </section>
   );
 };

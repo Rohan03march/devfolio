@@ -1,125 +1,177 @@
-import React, { useRef, useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { Globe, Smartphone, Server, Activity, Database, Shield } from 'lucide-react';
+import React, { useRef } from 'react';
+import { motion, useScroll, useTransform, useSpring } from 'framer-motion';
+import { Globe, Smartphone, Server } from 'lucide-react';
 
 const services = [
   {
-    icon: <Globe size={28} />,
-    title: 'Web_Platforms',
-    desc: 'Building scalable web applications using modern stacks like React, Next.js, Node.js, and cloud services.',
-    id: 'PX-01',
-    status: 'ACTIVE'
+    num: '01',
+    icon: <Globe size={22} />,
+    title: 'Web Platforms',
+    desc: 'Building scalable, SEO-friendly web applications using React, Next.js, Node.js, and modern cloud services.',
+    tags: ['React', 'Next.js', 'TypeScript', 'Tailwind'],
   },
   {
-    icon: <Smartphone size={28} />,
-    title: 'Mobile_Apps',
-    desc: 'Developing cross-platform mobile apps with React Native and Expo, focusing on performance and clean UI.',
-    id: 'PX-02',
-    status: 'ACTIVE'
+    num: '02',
+    icon: <Smartphone size={22} />,
+    title: 'Mobile Apps',
+    desc: 'Developing smooth cross-platform iOS and Android apps with React Native and Expo, built for real-world performance.',
+    tags: ['React Native', 'Expo', 'App Store', 'Play Store'],
   },
   {
-    icon: <Server size={28} />,
-    title: 'Backend_Systems',
-    desc: 'Designing APIs, databases, authentication systems, and cloud deployments for scalable applications.',
-    id: 'PX-03',
-    status: 'STABLE'
-  }
+    num: '03',
+    icon: <Server size={22} />,
+    title: 'Backend Systems',
+    desc: 'Designing reliable APIs, databases, authentication flows, payment gateways, and cloud deployments.',
+    tags: ['Node.js', 'Firebase', 'Supabase', 'MongoDB'],
+  },
 ];
 
-const BitStream = () => {
-  const [bits, setBits] = useState('');
-  useEffect(() => {
-    const interval = setInterval(() => {
-      const char = Math.random() > 0.5 ? '1' : '0';
-      setBits(prev => (char + prev).slice(0, 15));
-    }, 200);
-    return () => clearInterval(interval);
-  }, []);
-  return <span style={{ fontFamily: 'monospace', opacity: 0.4, fontSize: '0.6rem' }}>{bits}</span>;
-};
-
-const HologramServiceCard = ({ service, delay }) => {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.8, delay, ease: [0.16, 1, 0.3, 1] }}
-      className="hologram-card technical-border"
-      style={{
-        padding: '3rem 2rem',
-        display: 'flex',
-        flexDirection: 'column',
-        height: '100%',
-        position: 'relative'
-      }}
-    >
-      <div className="scanner-line" />
-
-      {/* HUD Data Top */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '2rem', alignItems: 'flex-start' }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-          <span className="mono" style={{ fontSize: '0.6rem', color: '#00f5ff' }}>ID_{service.id}</span>
-          <BitStream />
-        </div>
-        <div style={{ padding: '2px 8px', border: '1px solid rgba(0, 245, 255, 0.2)', borderRadius: '2px', fontSize: '0.55rem', color: '#00f5ff', fontWeight: 700 }}>
-          {service.status}
-        </div>
-      </div>
-
-      <div style={{ color: '#00f5ff', marginBottom: '2rem', filter: 'drop-shadow(0 0 8px rgba(0, 245, 255, 0.4))' }}>
-        {service.icon}
-      </div>
-
-      <h3 className="mono" style={{ fontSize: '1.2rem', marginBottom: '1rem', fontWeight: 800, color: '#fff' }}>
-        {service.title}
-      </h3>
-
-      <p style={{ color: 'var(--text-secondary)', lineHeight: 1.6, fontSize: '0.9rem', flex: 1 }}>
-        {service.desc}
-      </p>
-
-      {/* Decorative Bottom Corner */}
-      <div style={{ position: 'absolute', bottom: '1rem', right: '1rem', display: 'flex', gap: '4px' }}>
-        {[1, 2, 3].map(i => <div key={i} style={{ width: '4px', height: '4px', background: '#00f5ff', opacity: 0.3 }} />)}
-      </div>
-    </motion.div>
-  );
-};
-
 const Services = () => {
-  return (
-    <section id="services" className="section container" style={{ position: 'relative', overflow: 'hidden' }}>
-      <div style={{ marginBottom: '5rem', position: 'relative', zIndex: 1, textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1rem' }}>
-          <motion.div animate={{ scale: [1, 1.2, 1] }} transition={{ repeat: Infinity, duration: 2 }} style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#00f5ff', boxShadow: '0 0 10px #00f5ff' }} />
-          <span className="mono" style={{ color: '#00f5ff', fontWeight: 800, letterSpacing: '0.3em', fontSize: '0.7rem' }}>
-            CAPABILITIES_MATRIX
-          </span>
-        </div>
-        <h2 style={{ fontSize: 'clamp(2.5rem, 6vw, 4.5rem)', fontWeight: 900, letterSpacing: '-0.04em', color: '#fff' }}>
-          System <span className="text-glow" style={{ color: '#00f5ff' }}>Services.</span>
-        </h2>
-      </div>
+  const sectionRef = useRef(null);
 
-      <div className="services-grid" style={{
-        maxWidth: '1200px',
-        margin: '0 auto',
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-        gap: '2.5rem'
-      }}>
-        {services.map((service, index) => (
-          <HologramServiceCard key={service.title} service={service} delay={index * 0.1} />
-        ))}
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start end', 'end start'],
+  });
+
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 90,
+    damping: 24,
+    restDelta: 0.001,
+  });
+
+  const leftHeaderY = useTransform(smoothProgress, [0, 1], [30, -30]);
+  const rightStackY = useTransform(smoothProgress, [0, 1], [65, -65]);
+
+  return (
+    <section
+      ref={sectionRef}
+      id="services"
+      className="section container"
+      style={{ position: 'relative' }}
+    >
+      <div className="services-split">
+        {/* Sticky Left Column */}
+        <motion.div className="services-sticky" style={{ y: leftHeaderY }}>
+          <span className="section-label" style={{ display: 'inline-block', marginBottom: '0.85rem' }}>
+            Capabilities
+          </span>
+          <h2
+            style={{
+              fontSize: 'clamp(2.2rem, 4.5vw, 3.4rem)',
+              fontWeight: 800,
+              letterSpacing: '-0.03em',
+              lineHeight: 1.08,
+              color: 'var(--text-primary)',
+              marginBottom: '1.25rem',
+            }}
+          >
+            What I{' '}
+            <span className="editorial-serif" style={{ color: 'var(--accent-color)', fontSize: '1.08em' }}>
+              build
+            </span>{' '}
+            for teams & founders.
+          </h2>
+          <p style={{ color: 'var(--text-secondary)', fontSize: '1rem', lineHeight: 1.7, maxWidth: '400px' }}>
+            Focused on shipping fast, maintainable software with clean interfaces and dependable
+            infrastructure.
+          </p>
+        </motion.div>
+
+        {/* Scrolling Right Editorial Rows */}
+        <motion.div style={{ y: rightStackY, display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+          {services.map((service, index) => (
+            <motion.div
+              key={service.title}
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-50px' }}
+              transition={{ duration: 0.6, delay: index * 0.08 }}
+              className="bento-card"
+              style={{ padding: 'clamp(1.75rem, 4vw, 2.5rem)' }}
+            >
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  marginBottom: '1.25rem',
+                }}
+              >
+                <span
+                  style={{
+                    fontSize: '0.85rem',
+                    fontWeight: 700,
+                    color: 'var(--accent-color)',
+                  }}
+                >
+                  {service.num}
+                </span>
+                <div
+                  style={{
+                    width: '42px',
+                    height: '42px',
+                    borderRadius: '12px',
+                    background: 'var(--bg-muted)',
+                    color: 'var(--text-primary)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  {service.icon}
+                </div>
+              </div>
+
+              <h3 style={{ fontSize: '1.45rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.65rem' }}>
+                {service.title}
+              </h3>
+
+              <p style={{ color: 'var(--text-secondary)', lineHeight: 1.7, fontSize: '0.96rem', marginBottom: '1.25rem' }}>
+                {service.desc}
+              </p>
+
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem' }}>
+                {service.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    style={{
+                      padding: '0.3rem 0.75rem',
+                      borderRadius: '999px',
+                      background: 'var(--primary-color)',
+                      border: '1px solid var(--border-subtle)',
+                      fontSize: '0.78rem',
+                      fontWeight: 500,
+                      color: 'var(--text-secondary)',
+                    }}
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </motion.div>
+          ))}
+        </motion.div>
       </div>
 
       <style>{`
-        @media (max-width: 1024px) {
-          .services-grid { grid-template-columns: 1fr 1fr !important; }
+        .services-split {
+          display: grid;
+          grid-template-columns: 0.9fr 1.25fr;
+          gap: clamp(2.5rem, 6vw, 5rem);
+          align-items: start;
         }
-        @media (max-width: 768px) {
-          .services-grid { grid-template-columns: 1fr !important; }
+        .services-sticky {
+          position: sticky;
+          top: 7rem;
+        }
+        @media (max-width: 900px) {
+          .services-split {
+            grid-template-columns: 1fr;
+          }
+          .services-sticky {
+            position: static;
+          }
         }
       `}</style>
     </section>
@@ -127,4 +179,3 @@ const Services = () => {
 };
 
 export default Services;
-

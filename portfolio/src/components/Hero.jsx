@@ -1,846 +1,903 @@
-import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
-import { motion, useScroll, useTransform, AnimatePresence, useSpring, useMotionValue } from 'framer-motion';
-import { ArrowRight, ShieldCheck, Sparkles, Wifi, Cpu, Activity, Target, Radio, Crosshair } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import React, { useRef, useState, useEffect } from 'react';
+import { motion, useScroll, useTransform, useSpring, useMotionValue } from 'framer-motion';
+import { ArrowRight, MapPin, Code2, Smartphone } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import WeatherTimePill, { getWeatherMood, moodStyles } from './WeatherTimePill';
 
-/* ─────────────────────────────────────────
-   TYPEWRITER
-───────────────────────────────────────── */
-const Typewriter = ({ text, delay = 0, speed = 40, className, style }) => {
-  const [displayedText, setDisplayedText] = useState('');
-  const [complete, setComplete] = useState(false);
+const TypewriterCycle = ({ words, typingSpeed = 85, deletingSpeed = 42, pauseMs = 1600 }) => {
+  const [wordIndex, setWordIndex] = useState(0);
+  const [text, setText] = useState('');
+  const [phase, setPhase] = useState('typing'); // 'typing' | 'pausing' | 'deleting' | 'waiting'
+
   useEffect(() => {
+    const currentWord = words[wordIndex];
     let timeout;
-    if (displayedText.length < text.length) {
+
+    if (phase === 'typing') {
+      if (text.length < currentWord.length) {
+        const nextChar = currentWord[text.length];
+        const base = nextChar === ' ' ? typingSpeed * 1.45 : typingSpeed;
+        const jitter = (Math.random() - 0.5) * 45;
+        timeout = setTimeout(() => {
+          setText(currentWord.slice(0, text.length + 1));
+        }, Math.max(40, base + jitter));
+      } else {
+        setPhase('pausing');
+      }
+    } else if (phase === 'pausing') {
       timeout = setTimeout(() => {
-        setDisplayedText(text.slice(0, displayedText.length + 1));
-      }, speed + (displayedText.length === 0 ? delay : 0));
-    } else { setComplete(true); }
+        setPhase('deleting');
+      }, pauseMs);
+    } else if (phase === 'deleting') {
+      if (text.length > 0) {
+        const jitter = (Math.random() - 0.5) * 16;
+        timeout = setTimeout(() => {
+          setText(currentWord.slice(0, text.length - 1));
+        }, Math.max(24, deletingSpeed + jitter));
+      } else {
+        setPhase('waiting');
+      }
+    } else if (phase === 'waiting') {
+      timeout = setTimeout(() => {
+        setWordIndex((prev) => (prev + 1) % words.length);
+        setPhase('typing');
+      }, 320);
+    }
+
     return () => clearTimeout(timeout);
-  }, [displayedText, text, speed, delay]);
+  }, [text, phase, wordIndex, words, typingSpeed, deletingSpeed, pauseMs]);
+
+  const isActive = phase === 'typing' || phase === 'deleting';
+
   return (
-    <span className={className} style={{ ...style, position: 'relative' }}>
-      {displayedText}
-      {!complete && (
-        <motion.span
-          animate={{ opacity: [0, 1, 0] }}
-          transition={{ duration: 0.8, repeat: Infinity }}
-          style={{ display: 'inline-block', width: '2px', height: '1em', background: '#00f5ff', marginLeft: '2px', verticalAlign: 'middle' }}
-        />
-      )}
+    <span style={{ display: 'inline-flex', alignItems: 'baseline', minHeight: '1.15em' }}>
+      <span
+        style={{
+          fontFamily: "'Caveat', cursive",
+          fontWeight: 700,
+          letterSpacing: '0em',
+          color: '#ff7854',
+          fontSize: '1.2em',
+          transform: 'rotate(-1deg)',
+          display: 'inline-block',
+        }}
+      >
+        {text.split('').map((char, idx) => (
+          <motion.span
+            key={`${wordIndex}-${idx}`}
+            initial={{ opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.16, ease: 'easeOut' }}
+            style={{ display: 'inline-block', whiteSpace: 'pre' }}
+          >
+            {char}
+          </motion.span>
+        ))}
+        {text.length === 0 && '\u00A0'}
+      </span>
+      <motion.span
+        animate={isActive ? { opacity: 1 } : { opacity: [1, 0, 1] }}
+        transition={
+          isActive
+            ? { duration: 0.05 }
+            : { duration: 0.75, repeat: Infinity, ease: 'linear' }
+        }
+        style={{
+          display: 'inline-block',
+          width: '3px',
+          height: '0.78em',
+          background: '#ff7854',
+          marginLeft: '5px',
+          borderRadius: '2px',
+          transform: 'translateY(0.05em)',
+        }}
+      />
     </span>
   );
 };
 
-/* ─────────────────────────────────────────
-   PARTICLE CANVAS (mouse-reactive)
-───────────────────────────────────────── */
-const ParticleField = () => {
-  const canvasRef = useRef(null);
-  const mouse = useRef({ x: 0, y: 0 });
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    let raf;
-    const particles = [];
-    class P {
-      constructor() { this.reset(); }
-      reset() {
-        this.x = Math.random() * canvas.width;
-        this.y = Math.random() * canvas.height;
-        this.size = Math.random() * 1.2 + 0.3;
-        this.vx = (Math.random() - 0.5) * 0.4;
-        this.vy = (Math.random() - 0.5) * 0.4;
-        this.opacity = Math.random() * 0.4 + 0.05;
-        this.life = 0; this.maxLife = Math.random() * 300 + 100;
-      }
-      update() {
-        const dx = mouse.current.x - this.x, dy = mouse.current.y - this.y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < 200) { this.vx -= (dx / dist) * 0.05; this.vy -= (dy / dist) * 0.05; }
-        this.vx *= 0.98; this.vy *= 0.98;
-        this.x += this.vx; this.y += this.vy; this.life++;
-        if (this.life > this.maxLife || this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) this.reset();
-      }
-      draw() {
-        ctx.fillStyle = `rgba(0,245,255,${this.opacity * (1 - this.life / this.maxLife)})`;
-        ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill();
-      }
-    }
-    const init = () => {
-      canvas.width = window.innerWidth; canvas.height = window.innerHeight;
-      particles.length = 0;
-      for (let i = 0; i < 100; i++) particles.push(new P());
-    };
-    const animate = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      particles.forEach(p => { p.update(); p.draw(); });
-      raf = requestAnimationFrame(animate);
-    };
-    const onMouse = e => { mouse.current = { x: e.clientX, y: e.clientY }; };
-    init(); animate();
-    window.addEventListener('resize', init);
-    window.addEventListener('mousemove', onMouse);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', init); window.removeEventListener('mousemove', onMouse); };
-  }, []);
-  return <canvas ref={canvasRef} style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 0 }} />;
-};
+const techMarquee = [
+  {
+    name: 'React',
+    icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg',
+  },
+  {
+    name: 'Next.js',
+    icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nextjs/nextjs-original.svg',
+  },
+  {
+    name: 'React Native',
+    icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg',
+  },
+  {
+    name: 'TypeScript',
+    icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg',
+  },
+  {
+    name: 'JavaScript',
+    icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg',
+  },
+  {
+    name: 'Node.js',
+    icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg',
+  },
+  {
+    name: 'Firebase',
+    icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/firebase/firebase-original.svg',
+  },
+  {
+    name: 'Supabase',
+    icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/supabase/supabase-original.svg',
+  },
+  {
+    name: 'MongoDB',
+    icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mongodb/mongodb-original.svg',
+  },
+  {
+    name: 'Tailwind CSS',
+    icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tailwindcss/tailwindcss-original.svg',
+  },
+];
 
-/* ─────────────────────────────────────────
-   AR GRID (perspective, mouse-tilted)
-───────────────────────────────────────── */
-const ARGrid = ({ mouse }) => (
-  <motion.div
-    style={{
-      position: 'absolute', inset: '-10%', zIndex: 0,
-      backgroundImage: `
-        linear-gradient(rgba(0,245,255,0.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0,245,255,0.04) 1px, transparent 1px)
-      `,
-      backgroundSize: '60px 60px',
-      transformStyle: 'preserve-3d',
-      rotateX: mouse.y * 0.008,
-      rotateY: mouse.x * 0.008,
-    }}
-  >
-    {/* Horizon line */}
-    <div style={{
-      position: 'absolute', top: '50%', left: 0, right: 0, height: '1px',
-      background: 'linear-gradient(90deg,transparent,rgba(0,245,255,0.15) 20%,rgba(0,245,255,0.4) 50%,rgba(0,245,255,0.15) 80%,transparent)',
-      boxShadow: '0 0 20px rgba(0,245,255,0.1)',
-    }} />
-  </motion.div>
-);
+const HeroBentoCard = ({ children, style = {}, glowColor = 'rgba(224, 108, 72, 0.22)', delay = 0, onClick }) => {
+  const cardRef = useRef(null);
+  const [hovered, setHovered] = useState(false);
+  const [spot, setSpot] = useState({ x: 50, y: 50 });
 
-/* ─────────────────────────────────────────
-   SCAN SWEEP
-───────────────────────────────────────── */
-const ScanSweep = () => (
-  <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none', zIndex: 1 }}>
-    <motion.div
-      animate={{ y: ['-100%', '200%'] }}
-      transition={{ duration: 5, repeat: Infinity, ease: 'linear', repeatDelay: 3 }}
-      style={{
-        position: 'absolute', left: 0, right: 0, height: '3px',
-        background: 'linear-gradient(90deg,transparent,rgba(0,245,255,0.08) 20%,rgba(0,245,255,0.5) 50%,rgba(0,245,255,0.08) 80%,transparent)',
-        boxShadow: '0 0 30px rgba(0,245,255,0.3), 0 0 60px rgba(0,245,255,0.1)',
-      }}
-    />
-    {/* Vertical scan */}
-    <motion.div
-      animate={{ x: ['-100%', '200%'] }}
-      transition={{ duration: 8, repeat: Infinity, ease: 'linear', repeatDelay: 5, delay: 2 }}
-      style={{
-        position: 'absolute', top: 0, bottom: 0, width: '2px',
-        background: 'linear-gradient(180deg,transparent,rgba(0,245,255,0.08) 20%,rgba(0,245,255,0.3) 50%,rgba(0,245,255,0.08) 80%,transparent)',
-        boxShadow: '0 0 20px rgba(0,245,255,0.2)',
-      }}
-    />
-  </div>
-);
+  const rotateX = useSpring(useMotionValue(0), { stiffness: 260, damping: 20 });
+  const rotateY = useSpring(useMotionValue(0), { stiffness: 260, damping: 20 });
 
-/* ─────────────────────────────────────────
-   AR TARGET RETICLE (center)
-───────────────────────────────────────── */
-const TargetReticle = () => (
-  <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none', zIndex: 1 }}>
-    <div style={{ position: 'relative', width: '500px', height: '500px' }}>
-      {/* Outer ring */}
-      <motion.div
-        animate={{ rotate: 360 }}
-        transition={{ duration: 60, repeat: Infinity, ease: 'linear' }}
-        style={{
-          position: 'absolute', inset: 0, borderRadius: '50%',
-          border: '1px solid rgba(0,245,255,0.12)',
-          borderTopColor: 'rgba(0,245,255,0.5)',
-        }}
-      />
-      {/* Middle ring - counter rotate */}
-      <motion.div
-        animate={{ rotate: -360 }}
-        transition={{ duration: 40, repeat: Infinity, ease: 'linear' }}
-        style={{
-          position: 'absolute', inset: '60px', borderRadius: '50%',
-          border: '1px dashed rgba(0,245,255,0.15)',
-          borderTopColor: 'rgba(0,245,255,0.4)',
-          borderRightColor: 'rgba(0,245,255,0.4)',
-        }}
-      />
-      {/* Inner ring */}
-      <motion.div
-        animate={{ rotate: 360, scale: [1, 1.02, 1] }}
-        transition={{ duration: 25, repeat: Infinity, ease: 'linear' }}
-        style={{
-          position: 'absolute', inset: '130px', borderRadius: '50%',
-          border: '1px solid rgba(0,245,255,0.2)',
-          borderTopColor: 'rgba(0,245,255,0.6)',
-          borderBottomColor: 'rgba(0,245,255,0.6)',
-        }}
-      />
-      {/* Crosshair lines */}
-      {[0, 90, 180, 270].map(deg => (
-        <div key={deg} style={{
-          position: 'absolute', top: '50%', left: '50%',
-          width: '80px', height: '1px',
-          background: 'linear-gradient(90deg,rgba(0,245,255,0.6),transparent)',
-          transformOrigin: '0 0',
-          transform: `rotate(${deg}deg)`,
-          marginTop: '-0.5px',
-        }} />
-      ))}
-      {/* Center dot */}
-      <motion.div
-        animate={{ scale: [1, 1.5, 1], opacity: [0.6, 1, 0.6] }}
-        transition={{ duration: 2, repeat: Infinity }}
-        style={{
-          position: 'absolute', top: '50%', left: '50%',
-          width: '6px', height: '6px', borderRadius: '50%',
-          background: '#00f5ff', boxShadow: '0 0 20px #00f5ff, 0 0 40px rgba(0,245,255,0.5)',
-          transform: 'translate(-50%,-50%)',
-        }}
-      />
-      {/* Corner brackets on inner circle */}
-      {[
-        { top: '122px', left: '122px', borderTop: true, borderLeft: true },
-        { top: '122px', right: '122px', borderTop: true, borderRight: true },
-        { bottom: '122px', left: '122px', borderBottom: true, borderLeft: true },
-        { bottom: '122px', right: '122px', borderBottom: true, borderRight: true },
-      ].map((pos, i) => (
-        <div key={i} style={{
-          position: 'absolute', width: '14px', height: '14px',
-          ...pos,
-          borderTopWidth: pos.borderTop ? '2px' : 0,
-          borderBottomWidth: pos.borderBottom ? '2px' : 0,
-          borderLeftWidth: pos.borderLeft ? '2px' : 0,
-          borderRightWidth: pos.borderRight ? '2px' : 0,
-          borderStyle: 'solid',
-          borderColor: 'rgba(0,245,255,0.7)',
-        }} />
-      ))}
-      {/* Pulsing aura */}
-      <motion.div
-        animate={{ scale: [0.8, 1.2, 0.8], opacity: [0.05, 0.15, 0.05] }}
-        transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-        style={{
-          position: 'absolute', inset: '-50px', borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(0,245,255,0.15) 0%, transparent 70%)',
-          filter: 'blur(20px)',
-        }}
-      />
-    </div>
-  </div>
-);
+  const handleMouseMove = (e) => {
+    const rect = cardRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const px = (e.clientX - rect.left) / rect.width;
+    const py = (e.clientY - rect.top) / rect.height;
+    setSpot({ x: px * 100, y: py * 100 });
+    rotateX.set((0.5 - py) * 14);
+    rotateY.set((px - 0.5) * 14);
+  };
 
-/* CornerBrackets removed */
-
-/* ─────────────────────────────────────────
-   LEFT HUD PANEL
-───────────────────────────────────────── */
-const LeftHUDPanel = () => {
-  const [time, setTime] = useState('');
-  const [signal, setSignal] = useState(97);
-  useEffect(() => {
-    const tick = () => setTime(new Date().toLocaleTimeString('en-US', { hour12: false }));
-    tick(); const id = setInterval(tick, 1000); return () => clearInterval(id);
-  }, []);
-  useEffect(() => {
-    const id = setInterval(() => setSignal(Math.floor(Math.random() * 5) + 95), 2000);
-    return () => clearInterval(id);
-  }, []);
-
-  const metrics = [
-    { label: 'SYS.TEMP', value: '38.2°C', color: '#00f5ff' },
-    { label: 'PROC.LOAD', value: '4.2%', color: '#00ff88' },
-    { label: 'NET.PING', value: '12ms', color: '#00f5ff' },
-    { label: 'MEM.ALLOC', value: '2.1 GB', color: '#ffbb00' },
-    { label: 'UPTIME', value: '∞', color: '#00f5ff' },
-  ];
+  const handleMouseLeave = () => {
+    setHovered(false);
+    rotateX.set(0);
+    rotateY.set(0);
+  };
 
   return (
     <motion.div
-      className="desktop-only"
-      initial={{ opacity: 0, x: -40 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ delay: 1.2, duration: 0.8 }}
+      ref={cardRef}
+      initial={{ opacity: 0, x: 140, y: 24, rotate: 4, scale: 0.94 }}
+      animate={{ opacity: 1, x: 0, y: 0, rotate: 0, scale: 1 }}
+      transition={{
+        type: 'spring',
+        stiffness: 110,
+        damping: 18,
+        mass: 0.85,
+        delay,
+      }}
+      whileHover={{ y: -8, scale: 1.03 }}
+      whileTap={{ scale: 0.98 }}
+      onMouseEnter={() => setHovered(true)}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      onClick={onClick}
+      className="bento-card"
       style={{
-        position: 'absolute', left: '2.5rem', top: '50%', transform: 'translateY(-50%)',
-        zIndex: 3, display: 'flex', flexDirection: 'column', gap: '0.6rem', pointerEvents: 'none',
+        ...style,
+        transformPerspective: 800,
+        rotateX,
+        rotateY,
+        cursor: onClick ? 'pointer' : 'default',
+        borderColor: hovered ? 'rgba(224, 108, 72, 0.55)' : 'var(--border-subtle)',
+        boxShadow: hovered
+          ? '0 22px 45px rgba(0, 0, 0, 0.5), 0 0 28px rgba(224, 108, 72, 0.14)'
+          : '0 4px 24px rgba(0, 0, 0, 0.2)',
+        transition: 'border-color 0.25s ease, box-shadow 0.25s ease',
       }}
     >
-      {/* Clock */}
-      <div style={{ marginBottom: '0.5rem' }}>
-        <div className="mono" style={{ fontSize: '0.5rem', color: 'rgba(0,245,255,0.5)', marginBottom: '0.2rem' }}>LOCAL_TIME</div>
-        <div className="mono" style={{ fontSize: '0.85rem', color: '#00f5ff', letterSpacing: '0.15em', fontWeight: 700 }}>{time}</div>
-      </div>
-      <div style={{ width: '100%', height: '1px', background: 'rgba(0,245,255,0.15)' }} />
-      {/* Metrics */}
-      {metrics.map((m, i) => (
-        <motion.div
-          key={m.label}
-          initial={{ opacity: 0, x: -10 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 1.4 + i * 0.08 }}
-          style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}
-        >
-          <div className="mono" style={{ fontSize: '0.45rem', color: 'rgba(0,245,255,0.45)', letterSpacing: '0.2em' }}>{m.label}</div>
-          <div className="mono" style={{ fontSize: '0.7rem', color: m.color, fontWeight: 700 }}>{m.value}</div>
-        </motion.div>
-      ))}
-      <div style={{ width: '100%', height: '1px', background: 'rgba(0,245,255,0.15)', marginTop: '0.3rem' }} />
-      {/* Signal bar */}
-      <div>
-        <div className="mono" style={{ fontSize: '0.45rem', color: 'rgba(0,245,255,0.5)', marginBottom: '0.3rem' }}>SIGNAL_STR</div>
-        <div style={{ display: 'flex', gap: '3px', alignItems: 'flex-end' }}>
-          {[...Array(8)].map((_, i) => (
-            <div key={i} style={{
-              width: '4px',
-              height: `${(i + 1) * 3 + 2}px`,
-              background: i < Math.floor(signal / 12.5)
-                ? `rgba(0,245,255,${0.4 + i * 0.08})`
-                : 'rgba(255,255,255,0.1)',
-              borderRadius: '1px',
-            }} />
-          ))}
-          <div className="mono" style={{ fontSize: '0.5rem', color: '#00f5ff', marginLeft: '4px' }}>{signal}%</div>
-        </div>
-      </div>
+      {/* Interactive Cursor Spotlight */}
+      <div
+        style={{
+          position: 'absolute',
+          inset: 0,
+          pointerEvents: 'none',
+          opacity: hovered ? 1 : 0,
+          transition: 'opacity 0.25s ease',
+          background: `radial-gradient(240px circle at ${spot.x}% ${spot.y}%, ${glowColor}, transparent 70%)`,
+          zIndex: 0,
+        }}
+      />
+      <div style={{ position: 'relative', zIndex: 1, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>{children}</div>
     </motion.div>
   );
 };
 
-/* ─────────────────────────────────────────
-   RIGHT HUD PANEL
-───────────────────────────────────────── */
-const RightHUDPanel = () => {
-  const [altitude] = useState('ALT: 0042 M');
-  const [coords, setCoords] = useState('51.52°N / 0.12°W');
-  const [threat, setThreat] = useState('NONE_DETECTED');
-  const [range, setRange] = useState(142);
-  useEffect(() => {
-    const id = setInterval(() => setRange(r => Math.floor(r + (Math.random() - 0.5) * 10)), 1500);
-    return () => clearInterval(id);
-  }, []);
-
-  return (
-    <motion.div
-      className="desktop-only"
-      initial={{ opacity: 0, x: 40 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ delay: 1.2, duration: 0.8 }}
-      style={{
-        position: 'absolute', right: '2.5rem', top: '50%', transform: 'translateY(-50%)',
-        zIndex: 3, display: 'flex', flexDirection: 'column', gap: '0.6rem', pointerEvents: 'none',
-        alignItems: 'flex-end', textAlign: 'right',
-      }}
-    >
-      <div style={{ marginBottom: '0.5rem' }}>
-        <div className="mono" style={{ fontSize: '0.5rem', color: 'rgba(0,245,255,0.5)', marginBottom: '0.2rem' }}>GEO_LOCATION</div>
-        <div className="mono" style={{ fontSize: '0.7rem', color: '#00f5ff', fontWeight: 700 }}>{coords}</div>
-      </div>
-      <div style={{ width: '100%', height: '1px', background: 'rgba(0,245,255,0.15)' }} />
-      {[
-        { label: 'ALTITUDE', value: altitude },
-        { label: 'RANGE_TARGET', value: `${range} M` },
-        { label: 'AUTH_LEVEL', value: 'LVL_5_CLEARANCE' },
-        { label: 'ENCRYPTION', value: 'AES-256-GCM' },
-      ].map((m, i) => (
-        <motion.div
-          key={m.label}
-          initial={{ opacity: 0, x: 10 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 1.4 + i * 0.08 }}
-          style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}
-        >
-          <div className="mono" style={{ fontSize: '0.45rem', color: 'rgba(0,245,255,0.45)' }}>{m.label}</div>
-          <div className="mono" style={{ fontSize: '0.7rem', color: '#00f5ff', fontWeight: 700 }}>{m.value}</div>
-        </motion.div>
-      ))}
-      <div style={{ width: '100%', height: '1px', background: 'rgba(0,245,255,0.15)', marginTop: '0.3rem' }} />
-      {/* Threat indicator */}
-      <div>
-        <div className="mono" style={{ fontSize: '0.45rem', color: 'rgba(0,245,255,0.5)', marginBottom: '0.2rem' }}>THREAT_LEVEL</div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', justifyContent: 'flex-end' }}>
-          <motion.div animate={{ opacity: [1, 0.3, 1] }} transition={{ duration: 1.5, repeat: Infinity }}>
-            <div style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#00ff88', boxShadow: '0 0 8px #00ff88' }} />
-          </motion.div>
-          <div className="mono" style={{ fontSize: '0.55rem', color: '#00ff88' }}>{threat}</div>
-        </div>
-      </div>
-    </motion.div>
-  );
-};
-
-/* ─────────────────────────────────────────
-   TOP HUD BAR
-───────────────────────────────────────── */
-const TopHUDBar = () => (
+/* Sleek Editorial Miniature Tower Crane */
+const MiniatureCrane = () => (
   <motion.div
     initial={{ opacity: 0, y: -20 }}
     animate={{ opacity: 1, y: 0 }}
-    transition={{ delay: 0.8, duration: 0.6 }}
+    transition={{ duration: 0.8, delay: 0.1 }}
     style={{
-      position: 'absolute', top: 0, left: 0, right: 0,
-      height: '3px', zIndex: 4,
-      background: 'linear-gradient(90deg,transparent,rgba(0,245,255,0.6) 30%,rgba(0,245,255,0.9) 50%,rgba(0,245,255,0.6) 70%,transparent)',
+      position: 'absolute',
+      top: '-58px',
+      right: '-14px',
+      width: '170px',
+      height: '110px',
+      pointerEvents: 'none',
+      zIndex: 10,
     }}
-  />
+  >
+    <svg viewBox="0 0 180 120" width="100%" height="100%" fill="none">
+      {/* Vertical Mast */}
+      <line x1="145" y1="115" x2="145" y2="20" stroke="rgba(244,243,239,0.45)" strokeWidth="2.5" />
+      <line x1="153" y1="115" x2="153" y2="20" stroke="rgba(244,243,239,0.28)" strokeWidth="1.5" />
+      <path d="M145 95 L153 85 M145 75 L153 65 M145 55 L153 45 M145 35 L153 25" stroke="rgba(244,243,239,0.25)" strokeWidth="1.2" />
+
+      {/* Horizontal Jib Arm */}
+      <line x1="18" y1="24" x2="170" y2="24" stroke="#f4f3ef" strokeWidth="2.5" strokeLinecap="round" />
+      {/* Counter-jib & Support Cables */}
+      <line x1="149" y1="10" x2="38" y2="24" stroke="rgba(224,108,72,0.75)" strokeWidth="1.3" />
+      <line x1="149" y1="10" x2="168" y2="24" stroke="rgba(224,108,72,0.75)" strokeWidth="1.3" />
+      <line x1="149" y1="24" x2="149" y2="8" stroke="#ff7854" strokeWidth="2.5" strokeLinecap="round" />
+      {/* Counterweight */}
+      <rect x="158" y="25" width="14" height="9" rx="2" fill="#e06c48" />
+      {/* Beacon Light */}
+      <motion.circle
+        cx="149"
+        cy="7"
+        r="2.5"
+        fill="#ff7854"
+        animate={{ opacity: [1, 0.2, 1] }}
+        transition={{ duration: 1.4, repeat: Infinity }}
+      />
+
+      {/* Animated Trolley + Cable + Hook */}
+      <motion.g
+        animate={{ x: [0, -52, -16, 0] }}
+        transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
+      >
+        <rect x="92" y="22" width="14" height="5" rx="1.5" fill="#ff7854" />
+        <motion.line
+          x1="99"
+          y1="27"
+          x2="99"
+          y2="58"
+          stroke="rgba(244,243,239,0.65)"
+          strokeWidth="1.4"
+          strokeDasharray="2 2"
+          animate={{ y2: [52, 66, 48, 52] }}
+          transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
+        />
+        <motion.path
+          d="M96 58 Q99 64 103 59"
+          stroke="#ff7854"
+          strokeWidth="2"
+          strokeLinecap="round"
+          animate={{ y: [-6, 8, -10, -6] }}
+          transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
+        />
+      </motion.g>
+    </svg>
+  </motion.div>
 );
 
-/* ─────────────────────────────────────────
-   BOTTOM STATUS BAR
-───────────────────────────────────────── */
-const BottomStatusBar = () => {
-  const [tick, setTick] = useState(0);
-  useEffect(() => {
-    const id = setInterval(() => setTick(t => t + 1), 500);
-    return () => clearInterval(id);
-  }, []);
-  const statusItems = ['SYS::ONLINE', 'NET::SECURED', 'AUTH::VERIFIED', 'AI_CORE::ACTIVE', 'EXO_SUIT::READY'];
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 1, duration: 0.6 }}
-      style={{
-        position: 'absolute', bottom: '1.5rem', left: '50%', transform: 'translateX(-50%)',
-        display: 'flex', gap: '2rem', alignItems: 'center', zIndex: 3, pointerEvents: 'none',
-      }}
-    >
-      {statusItems.map((item, i) => (
-        <div key={item} style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-          <motion.div
-            animate={{ opacity: [0.3, 1, 0.3] }}
-            transition={{ duration: 1.5, repeat: Infinity, delay: i * 0.3 }}
-            style={{ width: '4px', height: '4px', borderRadius: '50%', background: '#00f5ff', boxShadow: '0 0 6px #00f5ff' }}
-          />
-          <span className="mono" style={{ fontSize: '0.45rem', color: 'rgba(0,245,255,0.55)' }}>{item}</span>
-        </div>
-      ))}
-    </motion.div>
-  );
-};
+/* Miniature Ladder + Tiny Builder on the Left Edge */
+const MiniatureLadderBuilder = () => (
+  <motion.div
+    initial={{ opacity: 0, x: -16 }}
+    animate={{ opacity: 1, x: 0 }}
+    transition={{ duration: 0.7, delay: 0.5 }}
+    style={{
+      position: 'absolute',
+      bottom: '16px',
+      left: '-24px',
+      width: '56px',
+      height: '110px',
+      pointerEvents: 'none',
+      zIndex: 10,
+    }}
+  >
+    <svg viewBox="0 0 60 115" width="100%" height="100%" fill="none">
+      {/* Tilted Ladder leaning on bento box */}
+      <g transform="rotate(10 30 90)">
+        <line x1="16" y1="12" x2="16" y2="108" stroke="rgba(244,243,239,0.55)" strokeWidth="2.4" strokeLinecap="round" />
+        <line x1="34" y1="12" x2="34" y2="108" stroke="rgba(244,243,239,0.55)" strokeWidth="2.4" strokeLinecap="round" />
+        {[24, 40, 56, 72, 88, 100].map((y) => (
+          <line key={y} x1="16" y1={y} x2="34" y2={y} stroke="rgba(244,243,239,0.4)" strokeWidth="1.8" />
+        ))}
+      </g>
 
-/* ─────────────────────────────────────────
-   GLITCH TEXT - smooth CSS-driven chromatic shift
-───────────────────────────────────────── */
-const GlitchText = ({ children, style }) => {
-  const [phase, setPhase] = useState(0); // 0=idle, 1=building, 2=peak, 3=fading
-  useEffect(() => {
-    let timeout;
-    const schedule = () => {
-      // wait a random idle period then run the glitch sequence
-      timeout = setTimeout(() => {
-        setPhase(1);                    // start building
-        timeout = setTimeout(() => {
-          setPhase(2);                  // peak
-          timeout = setTimeout(() => {
-            setPhase(3);               // fade out
-            timeout = setTimeout(() => {
-              setPhase(0);             // back to idle
-              schedule();              // schedule next
-            }, 400);
-          }, 180);
-        }, 80);
-      }, Math.random() * 3500 + 1500);
-    };
-    schedule();
-    return () => clearTimeout(timeout);
-  }, []);
-
-  const offsets = { 1: 3, 2: 6, 3: 1 };
-  const opacities = { 0: 0, 1: 0.4, 2: 0.75, 3: 0.15 };
-  const offset = offsets[phase] ?? 0;
-  const opacity = opacities[phase] ?? 0;
-
-  return (
-    <span style={{ position: 'relative', display: 'inline-block', ...style }}>
-      {children}
-      {/* cyan layer - shifts left */}
-      <span style={{
-        position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
-        color: '#00f5ff',
-        clipPath: 'polygon(0 20%,100% 20%,100% 55%,0 55%)',
-        transform: `translateX(-${offset}px)`,
-        pointerEvents: 'none',
-        opacity,
-        filter: phase >= 2 ? 'blur(0.5px)' : 'none',
-        transition: 'opacity 0.12s ease, transform 0.12s ease',
-        mixBlendMode: 'screen',
-      }}>{children}</span>
-      {/* red/magenta layer - shifts right */}
-      <span style={{
-        position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
-        color: '#ff2060',
-        clipPath: 'polygon(0 55%,100% 55%,100% 85%,0 85%)',
-        transform: `translateX(${offset}px)`,
-        pointerEvents: 'none',
-        opacity: opacity * 0.85,
-        filter: phase >= 2 ? 'blur(0.5px)' : 'none',
-        transition: 'opacity 0.12s ease, transform 0.12s ease',
-        mixBlendMode: 'screen',
-      }}>{children}</span>
-    </span>
-  );
-};
-
-/* ─────────────────────────────────────────
-   AR TARGET LOCK - cursor follower
-───────────────────────────────────────── */
-const ARCursor = ({ mouse }) => {
-  const springCfg = { stiffness: 200, damping: 25 };
-  const x = useSpring(mouse.x, springCfg);
-  const y = useSpring(mouse.y, springCfg);
-  return (
-    <>
-      {/* Outer bracket */}
-      <motion.div
-        style={{
-          position: 'fixed', zIndex: 9999, pointerEvents: 'none',
-          width: '30px', height: '30px',
-          x, y,
-          marginLeft: '-15px', marginTop: '-15px',
-          border: '1px solid rgba(0,245,255,0.8)',
-          borderRadius: '2px',
-          mixBlendMode: 'normal',
-        }}
-        animate={{ rotate: [0, 90, 0] }}
-        transition={{ duration: 6, repeat: Infinity, ease: 'linear' }}
-      />
-      {/* Inner dot */}
-      <motion.div
-        style={{
-          position: 'fixed', zIndex: 9999, pointerEvents: 'none',
-          width: '4px', height: '4px', borderRadius: '50%',
-          background: '#00f5ff', boxShadow: '0 0 8px #00f5ff',
-          x, y,
-          marginLeft: '-2px', marginTop: '-2px',
-        }}
-      />
-    </>
-  );
-};
-
-/* ─────────────────────────────────────────
-   ARC REACTOR LOADER
-───────────────────────────────────────── */
-const ArcReactorLoader = () => {
-  const [percent, setPercent] = useState(0);
-  const [logs, setLogs] = useState([]);
-  const bootLogs = useMemo(() => [
-    'INITIALIZING_CORE_REACTIVE_UNIT...',
-    'CHECKING_INTEGRITY_SHIELD...',
-    'POWER_LEVEL_OPTIMIZED: 100%',
-    'BYPASSING_SECURITY_PROTOCOLS...',
-    'JARVIS_ONLINE_V4.2.1',
-    'WELCOME_HOME_ROHAN',
-  ], []);
-  useEffect(() => {
-    const d = 3000;
-    const i1 = setInterval(() => setPercent(p => p >= 100 ? 100 : p + 1), d / 100);
-    const i2 = setInterval(() => setLogs(prev => prev.length >= bootLogs.length ? prev : [...prev, bootLogs[prev.length]]), d / bootLogs.length);
-    return () => { clearInterval(i1); clearInterval(i2); };
-  }, [bootLogs]);
-  return (
-    <div style={{ position: 'fixed', inset: 0, background: '#010101', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', zIndex: 1000, overflow: 'hidden' }}>
-      <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(circle at 50% 50%, rgba(0,50,60,0.4) 0%, transparent 70%)', opacity: 0.5 }} />
-      <div style={{ position: 'relative', width: 'clamp(260px,45vw,420px)', height: 'clamp(260px,45vw,420px)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <motion.div animate={{ scale: [1, 1.2, 1], opacity: [0.2, 0.5, 0.2] }} transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-          style={{ position: 'absolute', width: '120%', height: '120%', background: 'radial-gradient(circle, rgba(0,245,255,0.1) 0%, transparent 70%)', borderRadius: '50%', filter: 'blur(50px)' }}
+      {/* Tiny Builder climbing / adjusting */}
+      <motion.g
+        animate={{ y: [0, -8, 0] }}
+        transition={{ duration: 3.6, repeat: Infinity, ease: 'easeInOut' }}
+      >
+        {/* Hardhat */}
+        <path d="M22 33 C22 28 32 28 32 33 Z" fill="#ff7854" />
+        <line x1="20" y1="33" x2="34" y2="33" stroke="#ff7854" strokeWidth="1.6" strokeLinecap="round" />
+        {/* Head */}
+        <circle cx="27" cy="36" r="3.2" fill="#f4f3ef" />
+        {/* Body */}
+        <rect x="23.5" y="40" width="7" height="11" rx="2.5" fill="#e06c48" />
+        {/* Arm reaching to box */}
+        <motion.line
+          x1="30"
+          y1="43"
+          x2="42"
+          y2="39"
+          stroke="#f4f3ef"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          animate={{ y2: [39, 35, 39] }}
+          transition={{ duration: 1.2, repeat: Infinity, ease: 'easeInOut' }}
         />
-        <motion.svg viewBox="0 0 200 200" style={{ width: '100%', height: '100%', filter: 'drop-shadow(0 0 30px rgba(0,245,255,0.6))' }}>
-          <motion.g animate={{ rotate: 360 }} transition={{ duration: 25, repeat: Infinity, ease: 'linear' }}>
-            {[...Array(10)].map((_, i) => <motion.path key={i} d="M100 5 A95 95 0 0 1 130 10 L128 25 A80 80 0 0 0 100 22 Z" fill="rgba(0,245,255,0.15)" stroke="#00f5ff" strokeWidth="0.5" transform={`rotate(${i * 36},100,100)`} />)}
-          </motion.g>
-          <motion.g animate={{ rotate: -360 }} transition={{ duration: 15, repeat: Infinity, ease: 'linear' }}>
-            {[...Array(6)].map((_, i) => <g key={i} transform={`rotate(${i * 60},100,100)`}><rect x="96" y="30" width="8" height="25" fill="#00f5ff" opacity="0.4" rx="1" /><rect x="98" y="32" width="4" height="21" fill="#fff" opacity="0.6" rx="1" /></g>)}
-          </motion.g>
-          <motion.circle cx="100" cy="100" r="45" stroke="#00f5ff" strokeWidth="3" strokeDasharray="15 8" fill="none" animate={{ rotate: 360 }} transition={{ duration: 5, repeat: Infinity, ease: 'linear' }} />
-          <motion.g animate={{ scale: [1, 1.1, 1] }} transition={{ duration: 0.1, repeat: Infinity }}>
-            <circle cx="100" cy="100" r="32" fill="rgba(0,245,255,0.2)" />
-            <circle cx="100" cy="100" r="28" fill="#00f5ff" opacity="0.8" />
-            <circle cx="100" cy="100" r="20" fill="#fff" />
-            <motion.circle cx="100" cy="100" r="24" stroke="#010101" strokeWidth="4" strokeDasharray="2 4" fill="none" animate={{ rotate: -360 }} transition={{ duration: 2, repeat: Infinity, ease: 'linear' }} />
-          </motion.g>
-          {[...Array(30)].map((_, i) => <line key={i} x1="100" y1="55" x2="100" y2="60" stroke="#00f5ff" strokeWidth="0.5" opacity="0.3" transform={`rotate(${i * 12},100,100)`} />)}
-        </motion.svg>
-        <div style={{ position: 'absolute', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.2rem', pointerEvents: 'none' }}>
-          <span className="mono" style={{ color: '#00f5ff', fontSize: '1.2rem', fontWeight: 900, textShadow: '0 0 15px #00f5ff' }}>{percent}%</span>
-          <span className="mono" style={{ color: '#00f5ff', fontSize: '0.5rem', opacity: 0.6, letterSpacing: '0.2em' }}>SYNCHRONIZING</span>
-        </div>
+        {/* Legs */}
+        <line x1="25" y1="51" x2="23" y2="62" stroke="#f4f3ef" strokeWidth="2.2" strokeLinecap="round" />
+        <line x1="29" y1="51" x2="31" y2="60" stroke="#f4f3ef" strokeWidth="2.2" strokeLinecap="round" />
+      </motion.g>
+    </svg>
+  </motion.div>
+);
+
+/* Tiny Builder on Bottom-Right Guiding / Leveling */
+const MiniatureFloorBuilder = () => (
+  <motion.div
+    initial={{ opacity: 0, y: 12 }}
+    animate={{ opacity: 1, y: 0 }}
+    transition={{ duration: 0.7, delay: 0.75 }}
+    style={{
+      position: 'absolute',
+      bottom: '-18px',
+      right: '14px',
+      width: '54px',
+      height: '46px',
+      pointerEvents: 'none',
+      zIndex: 10,
+    }}
+  >
+    <svg viewBox="0 0 60 50" width="100%" height="100%" fill="none">
+      {/* Tiny Cone */}
+      <polygon points="46,44 50,32 54,44" fill="#ff7854" />
+      <line x1="44" y1="44" x2="56" y2="44" stroke="#f4f3ef" strokeWidth="1.5" strokeLinecap="round" />
+
+      {/* Standing Worker */}
+      <motion.g
+        animate={{ x: [0, -3, 0] }}
+        transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
+      >
+        <path d="M16 14 C16 9 26 9 26 14 Z" fill="#ff7854" />
+        <line x1="14" y1="14" x2="28" y2="14" stroke="#ff7854" strokeWidth="1.5" strokeLinecap="round" />
+        <circle cx="21" cy="17.5" r="3.2" fill="#f4f3ef" />
+        <rect x="17.5" y="21.5" width="7" height="11" rx="2.5" fill="#e06c48" />
+        <line x1="19" y1="32.5" x2="18" y2="44" stroke="#f4f3ef" strokeWidth="2.2" strokeLinecap="round" />
+        <line x1="23" y1="32.5" x2="25" y2="44" stroke="#f4f3ef" strokeWidth="2.2" strokeLinecap="round" />
+        {/* Arm pointing up at card */}
+        <line x1="24" y1="24" x2="33" y2="19" stroke="#f4f3ef" strokeWidth="2" strokeLinecap="round" />
+      </motion.g>
+    </svg>
+  </motion.div>
+);
+
+const WEATHER_URL =
+  'https://api.open-meteo.com/v1/forecast?latitude=12.9716&longitude=77.5946&current=temperature_2m,weather_code,is_day&timezone=Asia/Kolkata';
+
+const rainDrops = Array.from({ length: 24 }, (_, i) => ({
+  left: (i * 4.3 + 2) % 98,
+  duration: 0.95 + (i % 5) * 0.18,
+  delay: (i % 7) * 0.22,
+  height: 18 + (i % 3) * 10,
+}));
+
+const HeroWeatherAtmosphere = ({ mood }) => {
+  if (mood === 'rain' || mood === 'storm') {
+    return (
+      <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden', zIndex: 1 }}>
+        {rainDrops.map((drop, i) => (
+          <motion.div
+            key={i}
+            animate={{ y: ['-10vh', '105vh'], opacity: [0, 0.35, 0] }}
+            transition={{
+              duration: drop.duration,
+              repeat: Infinity,
+              delay: drop.delay,
+              ease: 'linear',
+            }}
+            style={{
+              position: 'absolute',
+              left: `${drop.left}%`,
+              top: 0,
+              width: '1.5px',
+              height: `${drop.height}px`,
+              borderRadius: '999px',
+              background: 'linear-gradient(180deg, transparent, rgba(56, 189, 248, 0.65))',
+              transform: 'rotate(8deg)',
+            }}
+          />
+        ))}
       </div>
-      <div style={{ position: 'absolute', top: '2rem', left: '2rem', fontSize: '0.6rem', color: '#00f5ff', opacity: 0.4 }} className="mono">
-        <div>CORE_TEMP: 38.2°C</div><div>STABILITY: 100%</div>
+    );
+  }
+
+  if (mood === 'cold') {
+    return (
+      <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden', zIndex: 1 }}>
+        {[18, 36, 58, 76].map((topPct, i) => (
+          <motion.div
+            key={topPct}
+            animate={{ x: ['-30vw', '120vw'], opacity: [0, 0.25, 0] }}
+            transition={{
+              duration: 5.5 + i * 1.1,
+              repeat: Infinity,
+              delay: i * 1.2,
+              ease: 'easeInOut',
+            }}
+            style={{
+              position: 'absolute',
+              top: `${topPct}%`,
+              left: 0,
+              width: '260px',
+              height: '2px',
+              borderRadius: '999px',
+              background: 'linear-gradient(90deg, transparent, rgba(103, 232, 249, 0.55), transparent)',
+              filter: 'blur(1px)',
+            }}
+          />
+        ))}
       </div>
-      <div style={{ position: 'absolute', bottom: '2rem', right: '2rem', textAlign: 'right', fontSize: '0.6rem', color: '#00f5ff', opacity: 0.4 }} className="mono">
-        <div>LOC: 51.52° N, 0.12° W</div><div>AUTH: LEVEL_5_ENCRYPTION</div>
+    );
+  }
+
+  if (mood === 'cloudy') {
+    return (
+      <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden', zIndex: 1 }}>
+        {[20, 55].map((topPct, i) => (
+          <motion.div
+            key={topPct}
+            animate={{ x: ['-15%', '15%', '-15%'] }}
+            transition={{ duration: 16 + i * 4, repeat: Infinity, ease: 'easeInOut' }}
+            style={{
+              position: 'absolute',
+              top: `${topPct}%`,
+              left: i === 0 ? '5%' : '45%',
+              width: '420px',
+              height: '180px',
+              borderRadius: '50%',
+              background: 'radial-gradient(circle, rgba(148, 163, 184, 0.1) 0%, transparent 70%)',
+              filter: 'blur(30px)',
+            }}
+          />
+        ))}
       </div>
-      <div style={{ position: 'absolute', bottom: '5rem', left: '50%', transform: 'translateX(-50%)', width: '320px', maxHeight: '100px', overflow: 'hidden', pointerEvents: 'none', maskImage: 'linear-gradient(transparent, black 20%, black 80%, transparent)' }}>
-        <AnimatePresence mode="popLayout">
-          {logs.map((log) => (
-            <motion.div key={log} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }}
-              style={{ fontFamily: 'monospace', fontSize: '0.6rem', color: '#00f5ff', opacity: 0.8, textAlign: 'center', marginBottom: '4px' }}
-            >&gt;&gt; {log}</motion.div>
-          ))}
-        </AnimatePresence>
+    );
+  }
+
+  if (mood === 'night') {
+    return (
+      <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden', zIndex: 1 }}>
+        {[
+          { top: '18%', left: '12%' },
+          { top: '26%', left: '42%' },
+          { top: '14%', left: '72%' },
+          { top: '38%', left: '88%' },
+          { top: '44%', left: '24%' },
+        ].map((pos, i) => (
+          <motion.span
+            key={i}
+            animate={{ opacity: [0.15, 0.75, 0.15], scale: [0.8, 1.2, 0.8] }}
+            transition={{ duration: 2.8 + i * 0.6, repeat: Infinity, delay: i * 0.4 }}
+            style={{
+              position: 'absolute',
+              top: pos.top,
+              left: pos.left,
+              width: '3px',
+              height: '3px',
+              borderRadius: '50%',
+              background: '#c7d2fe',
+            }}
+          />
+        ))}
       </div>
-      <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(rgba(18,16,16,0) 50%, rgba(0,245,255,0.04) 50%), linear-gradient(90deg, rgba(255,0,0,0.02),rgba(0,255,0,0.01),rgba(0,0,255,0.02))', backgroundSize: '100% 3px, 3px 100%', pointerEvents: 'none', zIndex: 10 }} />
-      <div style={{ position: 'absolute', inset: 0, boxShadow: 'inset 0 0 200px rgba(0,0,0,0.95)', pointerEvents: 'none' }} />
-    </div>
-  );
+    );
+  }
+
+  return null;
 };
 
-/* ─────────────────────────────────────────
-   HERO MAIN
-───────────────────────────────────────── */
 const Hero = () => {
-  const [isLoading, setIsLoading] = useState(true);
-  const [mouse, setMouse] = useState({ x: 0, y: 0 });
-  const mouseMotionX = useMotionValue(0);
-  const mouseMotionY = useMotionValue(0);
-
-  // Scroll tracking — ref on the section itself for accuracy
   const sectionRef = useRef(null);
+  const navigate = useNavigate();
+  const [weather, setWeather] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    const fetchWeather = async () => {
+      try {
+        const res = await fetch(WEATHER_URL);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (active && data?.current) {
+          setWeather({
+            temp: Math.round(data.current.temperature_2m),
+            code: data.current.weather_code,
+            isDay: data.current.is_day,
+          });
+        }
+      } catch {
+        // Fallback gracefully if offline
+      }
+    };
+    fetchWeather();
+    const timer = setInterval(fetchWeather, 15 * 60 * 1000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, []);
+
+  const weatherMood = getWeatherMood(weather);
+  const weatherShade = moodStyles[weatherMood].heroShade;
+
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ['start start', 'end start'],
   });
 
-  // ── Parallax layers at different depths ──
-  // Content (closest) — fades + slides up gently
-  const contentOpacity = useTransform(scrollYProgress, [0, 0.6], [1, 0]);
-  const contentScale = useTransform(scrollYProgress, [0, 0.6], [1, 0.94]);
-  const contentY = useTransform(scrollYProgress, [0, 1], [0, -80]);
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 90,
+    damping: 24,
+    restDelta: 0.001,
+  });
 
-  // Reticle (mid layer) — drifts up a bit faster
-  const reticleY = useTransform(scrollYProgress, [0, 1], [0, -140]);
-  const reticleOpacity = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
-  const reticleScale = useTransform(scrollYProgress, [0, 0.7], [1, 0.85]);
-
-  // HUD panels (attached to reticle depth)
-  const hudOpacity = useTransform(scrollYProgress, [0, 0.35], [1, 0]);
-  const hudY = useTransform(scrollYProgress, [0, 1], [0, -60]);
-
-  // Grid (deepest, slowest) — barely moves
-  const gridY = useTransform(scrollYProgress, [0, 1], [0, -40]);
-  const gridOpacity = useTransform(scrollYProgress, [0, 0.8], [0.4, 0]);
-
-  // Status bar
-  const statusOpacity = useTransform(scrollYProgress, [0, 0.2], [1, 0]);
-
-  useEffect(() => {
-    const onMouse = e => {
-      mouseMotionX.set(e.clientX);
-      mouseMotionY.set(e.clientY);
-      setMouse({ x: (e.clientX / window.innerWidth - 0.5) * 120, y: (e.clientY / window.innerHeight - 0.5) * 120 });
-    };
-    window.addEventListener('mousemove', onMouse);
-    const t = setTimeout(() => setIsLoading(false), 3000);
-    return () => { window.removeEventListener('mousemove', onMouse); clearTimeout(t); };
-  }, []);
+  // Parallax layers
+  const leftY = useTransform(smoothProgress, [0, 1], [0, -70]);
+  const rightCard1Y = useTransform(smoothProgress, [0, 1], [0, -110]);
+  const rightCard2Y = useTransform(smoothProgress, [0, 1], [0, -45]);
+  const bgShapeY = useTransform(smoothProgress, [0, 1], [0, 120]);
+  const fadeOut = useTransform(smoothProgress, [0, 0.8], [1, 0.15]);
 
   return (
-    <>
-      {/* Custom AR Cursor */}
-      <ARCursor mouse={{ x: mouseMotionX, y: mouseMotionY }} />
-
-      {/* Loader */}
-      <AnimatePresence>
-        {isLoading && (
-          <motion.div key="loader" initial={{ opacity: 1 }} exit={{ opacity: 0, scale: 1.05, filter: 'blur(20px)' }} transition={{ duration: 0.9, ease: 'easeInOut' }} style={{ position: 'fixed', inset: 0, zIndex: 1000 }}>
-            <ArcReactorLoader />
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* ── HERO SECTION ── */}
-      <motion.section
-        ref={sectionRef}
-        id="home"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: isLoading ? 0 : 1, filter: isLoading ? 'blur(10px)' : 'blur(0px)' }}
-        transition={{ duration: 1.5, ease: [0.16, 1, 0.3, 1], delay: isLoading ? 0 : 0.4 }}
+    <section
+      ref={sectionRef}
+      id="home"
+      className="hero-section"
+      style={{
+        position: 'relative',
+        minHeight: '100svh',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
+        width: '100%',
+        overflow: 'hidden',
+        background: 'var(--primary-color)',
+        paddingTop: 'clamp(5.2rem, 10vh, 7rem)',
+      }}
+    >
+      {/* Weather-Reactive Ambient Shade */}
+      <motion.div
         style={{
-          position: 'relative', minHeight: '100vh',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          width: '100%', overflow: 'hidden', background: '#010101',
-          padding: 'clamp(6rem,15vh,10rem) clamp(1rem,5vw,4rem)',
+          position: 'absolute',
+          top: '-10%',
+          right: '-8%',
+          width: '680px',
+          height: '680px',
+          borderRadius: '50%',
+          background: weatherShade,
+          pointerEvents: 'none',
+          y: bgShapeY,
+          zIndex: 0,
+          transition: 'background 0.6s ease',
+        }}
+      />
+
+      {/* Weather-Reactive Particle / Breeze / Cloud Layer */}
+      <HeroWeatherAtmosphere mood={weatherMood} />
+
+      {/* Main Asymmetric Split Grid */}
+      <div
+        className="container hero-split"
+        style={{
+          position: 'relative',
+          zIndex: 2,
+          display: 'grid',
+          gridTemplateColumns: '1.25fr 0.9fr',
+          gap: 'clamp(2.5rem, 5vw, 4.5rem)',
+          alignItems: 'center',
+          flex: 1,
+          paddingBottom: '3.5rem',
         }}
       >
-        {/* Cinematic vignette */}
-        <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.85) 100%)', zIndex: 1, pointerEvents: 'none' }} />
+        {/* Left Editorial Column */}
+        <motion.div style={{ y: leftY, opacity: fadeOut }}>
+          <WeatherTimePill weather={weather} />
 
-        {/* Scanline overlay */}
-        <div style={{
-          position: 'absolute', inset: 0, zIndex: 1, pointerEvents: 'none',
-          background: 'repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px)',
-        }} />
-
-        {/* ── DEPTH 0: Grid + Particles (deepest — barely drifts) ── */}
-        <motion.div style={{ position: 'absolute', inset: 0, y: gridY, opacity: gridOpacity }}>
-          <ARGrid mouse={mouse} />
-          <ParticleField />
-        </motion.div>
-
-        {/* Scan sweeps */}
-        <ScanSweep />
-
-        {/* Top bar accent */}
-        <TopHUDBar />
-
-        {/* ── DEPTH 1: Reticle (mid-speed) ── */}
-        <motion.div style={{ position: 'absolute', inset: 0, zIndex: 1, pointerEvents: 'none', y: reticleY, opacity: reticleOpacity, scale: reticleScale }}>
-          <TargetReticle />
-        </motion.div>
-
-        {/* ── DEPTH 1.5: HUD side panels (fade out fastest) ── */}
-        <motion.div style={{ position: 'absolute', inset: 0, zIndex: 3, pointerEvents: 'none', y: hudY, opacity: hudOpacity }}>
-          <LeftHUDPanel />
-          <RightHUDPanel />
-        </motion.div>
-
-        {/* ── DEPTH 2: Bottom status bar ── */}
-        <motion.div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, zIndex: 3, opacity: statusOpacity }}>
-          <BottomStatusBar />
-        </motion.div>
-
-        {/* ── DEPTH 3: Main content (closest — fades last) ── */}
-        <motion.div
-          className="container"
-          style={{
-            position: 'relative', zIndex: 2,
-            opacity: contentOpacity, scale: contentScale, y: contentY,
-            width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center',
-          }}
-        >
-          {/* System label pill */}
-          <motion.div
-            initial={{ opacity: 0, y: -20, scale: 0.9 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ delay: 0.2, duration: 1, ease: [0.16, 1, 0.3, 1] }}
+          <motion.h1
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.75, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
             style={{
-              display: 'inline-flex', alignItems: 'center', gap: '0.75rem',
-              padding: '0.45rem 1.2rem',
-              background: 'rgba(0,245,255,0.04)',
-              border: '1px solid rgba(0,245,255,0.2)',
-              color: '#00f5ff', fontSize: '0.62rem', fontWeight: 700,
-              textTransform: 'uppercase', letterSpacing: '0.4em',
-              marginBottom: '3rem', fontFamily: 'monospace', borderRadius: '2px',
-              backdropFilter: 'blur(10px)',
+              fontSize: 'clamp(2rem, 4.2vw, 3.6rem)',
+              lineHeight: 1.08,
+              fontWeight: 800,
+              letterSpacing: '-0.035em',
+              color: 'var(--text-primary)',
+              marginBottom: '1.5rem',
             }}
           >
-            ROHAN_P - AR_SYSTEM_ONLINE
-            <motion.div animate={{ opacity: [1, 0, 1] }} transition={{ duration: 1, repeat: Infinity }}>
-              <div style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#00ff88', boxShadow: '0 0 6px #00ff88' }} />
-            </motion.div>
-          </motion.div>
+            Crafting{' '}
+            <br />
+            <TypewriterCycle
+              words={[
+                'fast web apps',
+                'mobile experiences',
+                'scalable backends',
+                'clean interfaces',
+              ]}
+            />
+            <br />
+            that feel effortless.
+          </motion.h1>
 
-          {/* Name / Title */}
-          <h1 style={{ fontSize: 'clamp(2.8rem, 10vw, 8rem)', lineHeight: 0.88, marginBottom: '1.5rem', fontWeight: 900, letterSpacing: '-0.04em', color: '#fff', maxWidth: '1100px' }}>
-            <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.2, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}>
-              <GlitchText>Engineering</GlitchText>
-            </motion.div>
-            <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.2, delay: 0.55, ease: [0.16, 1, 0.3, 1] }}
-              style={{ display: 'block', color: '#00f5ff', textShadow: '0 0 40px rgba(0,245,255,0.4), 0 0 80px rgba(0,245,255,0.15)' }}
-            >
-              <GlitchText>Authentic</GlitchText>
-            </motion.div>
-            <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.2, delay: 0.7, ease: [0.16, 1, 0.3, 1] }}>
-              Future
-            </motion.div>
-          </h1>
-
-          {/* Identity line */}
-          <motion.div
-            initial={{ opacity: 0, scaleX: 0 }}
-            animate={{ opacity: 1, scaleX: 1 }}
-            transition={{ delay: 0.8, duration: 0.8 }}
-            style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '2rem' }}
-          >
-            <div style={{ width: '40px', height: '1px', background: 'rgba(0,245,255,0.4)' }} />
-
-            <div style={{ width: '40px', height: '1px', background: 'rgba(0,245,255,0.4)' }} />
-          </motion.div>
-
-          {/* Description */}
           <motion.p
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.7, duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
-            style={{ fontSize: 'clamp(0.9rem,2.5vw,1.2rem)', color: 'rgba(255,255,255,0.55)', marginBottom: '4rem', maxWidth: '640px', lineHeight: 1.7 }}
+            transition={{ duration: 0.75, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
+            style={{
+              fontSize: 'clamp(1rem, 1.8vw, 1.16rem)',
+              color: 'var(--text-secondary)',
+              lineHeight: 1.7,
+              maxWidth: '540px',
+              marginBottom: '2.5rem',
+            }}
           >
-            Architecting high-stakes digital environments where performance meets precision.
-            Translating complex requirements into{' '}
-            <span style={{ color: '#00f5ff', fontWeight: 600 }}>elegant, scalable solutions</span>.
+            I’m <strong style={{ color: 'var(--text-primary)' }}>Rohan P</strong>, a Full-Stack &
+            Mobile Developer with 5+ years of experience turning complex product ideas into fast,
+            clean, and reliable software.
           </motion.p>
 
-          {/* Buttons */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.9, duration: 1, ease: [0.16, 1, 0.3, 1] }}
-            className="hero-btn-container"
-            style={{ display: 'flex', gap: '1.5rem', justifyContent: 'center', width: '100%', maxWidth: '560px' }}
+            transition={{ duration: 0.75, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
+            style={{ display: 'flex', flexWrap: 'wrap', gap: '0.9rem' }}
           >
-            {/* Primary CTA */}
-            <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }} style={{ flex: 1, position: 'relative' }}>
-              <Link to="/projects" style={{
-                height: '60px', padding: '0 2rem',
-                background: '#00f5ff', border: '1px solid #00f5ff',
-                color: '#000', borderRadius: '2px', fontWeight: 900,
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                gap: '0.75rem', fontSize: '0.85rem', textDecoration: 'none', textTransform: 'uppercase',
-                letterSpacing: '0.15em', boxShadow: '0 0 40px rgba(0,245,255,0.35), inset 0 1px 0 rgba(255,255,255,0.2)',
-                width: '100%', position: 'relative', overflow: 'hidden',
-              }}>
-                {/* Shimmer sweep on hover */}
-                <motion.div
-                  animate={{ x: ['-100%', '200%'] }}
-                  transition={{ duration: 2.5, repeat: Infinity, ease: 'linear', repeatDelay: 1 }}
-                  style={{ position: 'absolute', top: 0, bottom: 0, width: '30%', background: 'linear-gradient(90deg,transparent,rgba(255,255,255,0.3),transparent)', pointerEvents: 'none' }}
-                />
-                <Target size={16} /> Access Work <ArrowRight size={16} />
-              </Link>
-            </motion.div>
+            <Link
+              to="/projects"
+              style={{
+                padding: '0.95rem 1.85rem',
+                borderRadius: '999px',
+                background: 'var(--btn-solid-bg)',
+                color: 'var(--btn-solid-text)',
+                fontWeight: 600,
+                fontSize: '0.95rem',
+                textDecoration: 'none',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.55rem',
+                transition: 'transform 0.2s ease, background 0.2s ease, color 0.2s ease',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = 'var(--accent-color)';
+                e.currentTarget.style.color = '#ffffff';
+                e.currentTarget.style.transform = 'translateY(-2px)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = 'var(--btn-solid-bg)';
+                e.currentTarget.style.color = 'var(--btn-solid-text)';
+                e.currentTarget.style.transform = 'translateY(0)';
+              }}
+            >
+              Explore Work <ArrowRight size={17} />
+            </Link>
 
-            {/* Secondary CTA */}
-            <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }} style={{ flex: 1 }}>
-              <a href="#contact" style={{
-                height: '60px', padding: '0 2rem',
-                border: '1px solid rgba(0,245,255,0.3)', background: 'rgba(0,245,255,0.05)',
-                color: '#00f5ff', borderRadius: '2px', fontWeight: 900,
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                gap: '0.75rem', fontSize: '0.85rem', textDecoration: 'none', textTransform: 'uppercase',
-                letterSpacing: '0.15em', width: '100%', backdropFilter: 'blur(10px)',
-                boxShadow: '0 0 20px rgba(0,245,255,0.1)',
-              }}>
-                <ShieldCheck size={16} /> Contact Me
-              </a>
-            </motion.div>
+            <Link
+              to="/contact"
+              style={{
+                padding: '0.95rem 1.85rem',
+                borderRadius: '999px',
+                background: 'var(--bg-surface)',
+                border: '1px solid var(--border-strong)',
+                color: 'var(--text-primary)',
+                fontWeight: 600,
+                fontSize: '0.95rem',
+                textDecoration: 'none',
+                transition: 'transform 0.2s ease, background 0.2s ease',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = 'var(--bg-muted)';
+                e.currentTarget.style.transform = 'translateY(-2px)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = 'var(--bg-surface)';
+                e.currentTarget.style.transform = 'translateY(0)';
+              }}
+            >
+              Contact Me
+            </Link>
           </motion.div>
         </motion.div>
 
-        {/* ── SCROLLDOWN indicator (fades immediately on scroll) ── */}
-        <motion.div
+        {/* Right Parallax Bento Stack + Construction Miniatures */}
+        <div
+          className="hero-bento-grid"
           style={{
-            position: 'absolute', right: '2.5rem', bottom: '3rem',
-            display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.5rem', zIndex: 3,
-            opacity: statusOpacity,
+            display: 'grid',
+            gridTemplateColumns: '1fr 1fr',
+            gap: '1rem',
+            position: 'relative',
+            marginTop: '-0.75rem',
           }}
         >
-          <span className="mono" style={{ fontSize: '0.45rem', color: 'rgba(0,245,255,0.5)', writingMode: 'vertical-lr', letterSpacing: '0.25em' }}>SCROLL_DOWN</span>
-          <motion.div animate={{ y: [0, 8, 0] }} transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
-            style={{ width: '1px', height: '40px', background: 'linear-gradient(180deg,rgba(0,245,255,0.5),transparent)' }}
-          />
-        </motion.div>
+          <MiniatureCrane />
+          <MiniatureLadderBuilder />
+          <MiniatureFloorBuilder />
+          <motion.div
+            style={{ y: rightCard1Y, display: 'flex', flexDirection: 'column', gap: '1rem' }}
+          >
+            <HeroBentoCard
+              delay={0.15}
+              onClick={() => navigate('/experience')}
+              style={{
+                padding: '1.75rem',
+                background: 'var(--hero-stat-bg)',
+                color: 'var(--text-primary)',
+              }}
+            >
+              <div style={{ fontSize: '2.6rem', fontWeight: 800, letterSpacing: '-0.04em', lineHeight: 1 }}>
+                5<span style={{ color: 'var(--accent-color)' }}>+</span>
+              </div>
+              <div style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', marginTop: '0.5rem' }}>
+                Years building production web & mobile apps
+              </div>
+            </HeroBentoCard>
 
-        <style>{`
-          .desktop-only { display: flex; }
-          @media (max-width: 1024px) { .desktop-only { display: none !important; } }
-          @media (max-width: 640px) { .hero-btn-container { flex-direction: column !important; gap: 1rem !important; } }
-        `}</style>
-      </motion.section>
-    </>
+            <HeroBentoCard
+              delay={0.41}
+              onClick={() => navigate('/services')}
+              style={{ padding: '1.6rem' }}
+            >
+              <Code2 size={22} style={{ color: 'var(--accent-color)', marginBottom: '0.8rem' }} />
+              <div style={{ fontWeight: 700, fontSize: '1rem', marginBottom: '0.3rem' }}>
+                Web Platforms
+              </div>
+              <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                React, Next.js, Node.js & scalable cloud backends.
+              </div>
+            </HeroBentoCard>
+          </motion.div>
+
+          <motion.div
+            className="hero-bento-col-2"
+            style={{
+              y: rightCard2Y,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '1rem',
+              marginTop: '2rem',
+            }}
+          >
+            <HeroBentoCard
+              delay={0.28}
+              onClick={() => navigate('/services')}
+              style={{ padding: '1.6rem' }}
+            >
+              <Smartphone size={22} style={{ color: 'var(--accent-color)', marginBottom: '0.8rem' }} />
+              <div style={{ fontWeight: 700, fontSize: '1rem', marginBottom: '0.3rem' }}>
+                Mobile Apps
+              </div>
+              <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                Cross-platform iOS & Android apps with React Native.
+              </div>
+            </HeroBentoCard>
+
+            <Link to="/projects" style={{ textDecoration: 'none', color: 'inherit' }}>
+              <HeroBentoCard
+                delay={0.54}
+                style={{ padding: '1.6rem', background: 'var(--bg-muted)', cursor: 'pointer' }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: 'var(--accent-color)', fontWeight: 700, fontSize: '0.82rem', marginBottom: '0.5rem' }}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
+                    <MapPin size={15} /> INDIA
+                  </span>
+                  <ArrowRight size={14} />
+                </div>
+                <div style={{ fontWeight: 700, fontSize: '1.35rem', letterSpacing: '-0.02em', color: 'var(--text-primary)' }}>
+                  11+ Shipped
+                </div>
+                <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: '0.2rem' }}>
+                  Live apps, SaaS & client launches
+                </div>
+              </HeroBentoCard>
+            </Link>
+          </motion.div>
+        </div>
+      </div>
+
+      {/* Smooth Marquee Strip */}
+      <div
+        className="hero-marquee"
+        style={{
+          borderTop: '1px solid var(--border-subtle)',
+          borderBottom: '1px solid var(--border-subtle)',
+          background: 'var(--bg-surface)',
+          padding: '1rem 0',
+          overflow: 'hidden',
+          whiteSpace: 'nowrap',
+          position: 'relative',
+          zIndex: 2,
+        }}
+      >
+        <motion.div
+          animate={{ x: ['0%', '-50%'] }}
+          transition={{ duration: 28, repeat: Infinity, ease: 'linear' }}
+          style={{ display: 'inline-flex', gap: '2.5rem', alignItems: 'center' }}
+        >
+          {[...techMarquee, ...techMarquee].map((item, i) => (
+            <span
+              key={i}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.65rem',
+                fontSize: '0.92rem',
+                fontWeight: 600,
+                color: 'var(--text-secondary)',
+              }}
+            >
+              <img
+                src={item.icon}
+                alt={item.name}
+                style={{
+                  width: '22px',
+                  height: '22px',
+                  objectFit: 'contain',
+                  flexShrink: 0,
+                }}
+              />
+              {item.name}
+            </span>
+          ))}
+        </motion.div>
+      </div>
+
+      <style>{`
+        .hero-bento-grid .bento-card {
+          min-height: 158px;
+        }
+        @media (max-width: 960px) {
+          .hero-split {
+            grid-template-columns: 1fr !important;
+          }
+          .hero-bento-grid {
+            margin-top: 0 !important;
+          }
+        }
+        @media (max-width: 768px) {
+          .hero-section {
+            padding-top: 4.5rem !important;
+          }
+          .hero-split {
+            gap: 1.1rem !important;
+            padding-bottom: 1rem !important;
+          }
+          .hero-bento-grid {
+            gap: 0.65rem !important;
+          }
+          .hero-bento-grid .bento-card {
+            min-height: 112px !important;
+            padding: 0.95rem !important;
+            border-radius: 16px !important;
+          }
+          .hero-bento-col-2 {
+            margin-top: 0 !important;
+            gap: 0.65rem !important;
+          }
+          .hero-marquee {
+            padding: 0.7rem 0 !important;
+          }
+        }
+      `}</style>
+    </section>
   );
 };
 

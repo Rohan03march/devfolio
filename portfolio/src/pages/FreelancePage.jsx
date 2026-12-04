@@ -215,10 +215,10 @@ const FreelancePage = () => {
 
   return (
     <div className="freelance-page" style={{
-      background: '#010103',
+      background: 'var(--primary-color)',
       minHeight: '100vh',
-      color: '#fff',
-      paddingTop: '100px',
+      color: 'var(--text-primary)',
+      paddingTop: '110px',
       paddingBottom: '100px',
       position: 'relative',
       overflow: 'hidden'
@@ -226,74 +226,73 @@ const FreelancePage = () => {
       {/* Background Ambience */}
       <div style={{
         position: 'absolute',
-        top: '10%',
+        top: '-5%',
         left: '50%',
         transform: 'translateX(-50%)',
         width: '80%',
-        height: '60%',
-        background: 'radial-gradient(circle, rgba(0, 245, 255, 0.05) 0%, transparent 70%)',
+        height: '45%',
+        background: 'radial-gradient(circle, rgba(217, 93, 57, 0.08) 0%, transparent 70%)',
         pointerEvents: 'none',
         zIndex: 0
       }} />
 
       <div className="container" style={{ position: 'relative', zIndex: 1 }}>
         {/* Header Section */}
-        <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
+        <div style={{ textAlign: 'center', marginBottom: '3.5rem' }}>
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
+            transition={{ duration: 0.7 }}
           >
-            <span className="mono" style={{ color: '#00f5ff', fontSize: '0.8rem', display: 'block', marginBottom: '1rem' }}>
-              [ SYSTEM.ACCESS // FREELANCE_MOD ]
+            <span className="section-label" style={{ display: 'block', marginBottom: '0.85rem' }}>
+              Freelance Services
             </span>
-            <h1 className="text-glow" style={{
-              fontSize: 'clamp(2.5rem, 8vw, 4.5rem)',
-              fontWeight: 900,
-              marginBottom: '1.5rem',
-              letterSpacing: '-0.02em',
-              lineHeight: 1
+            <h1 style={{
+              fontSize: 'clamp(2.4rem, 7vw, 4.2rem)',
+              fontWeight: 800,
+              marginBottom: '1.25rem',
+              letterSpacing: '-0.03em',
+              lineHeight: 1.05,
+              color: 'var(--text-primary)'
             }}>
-              PROJECT <span style={{ color: '#00f5ff' }}>PRICING</span>
+              Project <span className="editorial-serif" style={{ color: 'var(--accent-color)', fontSize: '1.08em' }}>Pricing</span>
             </h1>
             <p style={{
-              maxWidth: '800px',
+              maxWidth: '720px',
               margin: '0 auto',
-              color: 'rgba(255, 255, 255, 0.6)',
-              fontSize: '1.1rem',
-              lineHeight: 1.6
+              color: 'var(--text-secondary)',
+              fontSize: '1.05rem',
+              lineHeight: 1.7
             }}>
               Choose the right development path for your business. From individual apps to full ecosystems.
               <br />
-              <span style={{ color: 'rgba(0, 245, 255, 0.8)', fontWeight: 700 }}>One-Time Project Costs</span> — Milestone-based payments with zero monthly fees.
+              <span style={{ color: 'var(--text-primary)', fontWeight: 700 }}>One-Time Project Costs</span> — Milestone-based payments for development. Ongoing maintenance & updates are billed separately.
             </p>
 
             {/* Core Principles Row */}
             <div style={{
               display: 'flex',
               justifyContent: 'center',
-              gap: '2rem',
-              marginTop: '3.5rem',
+              gap: '1.25rem',
+              marginTop: '3rem',
               flexWrap: 'wrap'
             }}>
               {[
-                { icon: <ShieldCheck size={20} />, title: "FIXED BUDGET", desc: "Know the total cost upfront" },
-                { icon: <Activity size={20} />, title: "PROGRESS PAYMENTS", desc: "Pay only as we hit goals" },
-                { icon: <Layers size={20} />, title: "FEATURE-DRIVEN", desc: "Price scales with complexity" }
+                { icon: <ShieldCheck size={20} />, title: "Fixed Budget", desc: "Know the total cost upfront" },
+                { icon: <Activity size={20} />, title: "Progress Payments", desc: "Pay only as we hit goals" },
+                { icon: <Layers size={20} />, title: "Feature-Driven", desc: "Price scales with complexity" }
               ].map((item, i) => (
-                <div key={i} style={{
+                <div key={i} className="bento-card" style={{
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '1rem',
-                  padding: '1rem 1.5rem',
-                  background: 'rgba(255, 255, 255, 0.03)',
-                  border: '1px solid rgba(255, 255, 255, 0.05)',
-                  borderRadius: '8px'
+                  gap: '0.9rem',
+                  padding: '0.9rem 1.4rem',
+                  borderRadius: '14px'
                 }}>
-                  <div style={{ color: '#00f5ff' }}>{item.icon}</div>
+                  <div style={{ color: 'var(--accent-color)' }}>{item.icon}</div>
                   <div style={{ textAlign: 'left' }}>
-                    <div className="mono" style={{ fontSize: '0.75rem', fontWeight: 800, color: '#fff' }}>{item.title}</div>
-                    <div style={{ fontSize: '0.65rem', color: 'rgba(255, 255, 255, 0.4)' }}>{item.desc}</div>
+                    <div style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--text-primary)' }}>{item.title}</div>
+                    <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>{item.desc}</div>
                   </div>
                 </div>
               ))}
@@ -302,18 +301,18 @@ const FreelancePage = () => {
         </div>
 
         {/* How it Works: The Simple 5-Step Process */}
-        <div style={{ marginBottom: '6rem' }}>
-          <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
-            <h2 className="mono" style={{ fontSize: '1.2rem', color: '#00f5ff', letterSpacing: '0.2em' }}>
-              HOW_IT_WORKS
+        <div style={{ marginBottom: '5.5rem' }}>
+          <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
+            <h2 style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '0.4rem' }}>
+              How It Works
             </h2>
-            <p style={{ color: 'rgba(255, 255, 255, 0.4)', fontSize: '0.9rem' }}>A simple, transparent path from idea to launch.</p>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem' }}>A simple, transparent path from idea to launch.</p>
           </div>
 
           <div style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-            gap: '1.5rem',
+            gap: '1.25rem',
             position: 'relative'
           }}>
             {[
@@ -323,10 +322,10 @@ const FreelancePage = () => {
               { id: "04", title: "Milestones", desc: "You review work in stages." },
               { id: "05", title: "Final Launch", desc: "Pay balance and go live!" }
             ].map((step, i) => (
-              <div key={i} className="hologram-card technical-border" style={{ padding: '1.5rem', background: 'rgba(255, 255, 255, 0.02)' }}>
-                <div className="mono" style={{ color: '#00f5ff', fontSize: '1.2rem', fontWeight: 900, marginBottom: '0.5rem' }}>{step.id}</div>
-                <h4 style={{ margin: '0 0 0.5rem 0', color: '#fff' }}>{step.title}</h4>
-                <p style={{ fontSize: '0.8rem', color: 'rgba(255, 255, 255, 0.5)', margin: 0, lineHeight: 1.5 }}>{step.desc}</p>
+              <div key={i} className="bento-card" style={{ padding: '1.5rem' }}>
+                <div style={{ color: 'var(--accent-color)', fontSize: '1.1rem', fontWeight: 800, marginBottom: '0.5rem' }}>{step.id}</div>
+                <h4 style={{ margin: '0 0 0.45rem 0', color: 'var(--text-primary)', fontWeight: 700 }}>{step.title}</h4>
+                <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.55 }}>{step.desc}</p>
               </div>
             ))}
           </div>
@@ -337,57 +336,57 @@ const FreelancePage = () => {
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
-          marginBottom: '5rem'
+          marginBottom: '4rem'
         }}>
           <div style={{
             display: 'flex',
             justifyContent: 'center',
-            gap: '1rem',
+            gap: '0.85rem',
             flexWrap: 'wrap',
-            marginBottom: '2rem'
+            marginBottom: '1.75rem'
           }}>
             {['web', 'mobile', 'hybrid'].map((cat) => (
               <button
                 key={cat}
                 onClick={() => setActiveCategory(cat)}
-                className="hologram-card technical-border mono"
                 style={{
-                  padding: '1rem 2.5rem',
-                  fontSize: '0.8rem',
-                  fontWeight: 800,
-                  background: activeCategory === cat ? 'rgba(0, 245, 255, 0.2)' : 'rgba(8, 8, 12, 0.4)',
-                  color: activeCategory === cat ? '#00f5ff' : 'rgba(255, 255, 255, 0.4)',
-                  border: activeCategory === cat ? '1px solid #00f5ff' : '1px solid rgba(0, 245, 255, 0.1)',
+                  padding: '0.8rem 1.8rem',
+                  fontSize: '0.88rem',
+                  fontWeight: 600,
+                  borderRadius: '999px',
+                  background: activeCategory === cat ? 'var(--btn-solid-bg)' : 'var(--bg-surface)',
+                  color: activeCategory === cat ? 'var(--btn-solid-text)' : 'var(--text-secondary)',
+                  border: activeCategory === cat ? '1px solid var(--btn-solid-bg)' : '1px solid var(--border-subtle)',
                   cursor: 'pointer',
-                  transition: 'all 0.3s ease',
+                  transition: 'all 0.25s ease',
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '0.8rem'
+                  gap: '0.6rem'
                 }}
               >
-                {cat === 'web' && <Laptop size={18} />}
-                {cat === 'mobile' && <Smartphone size={18} />}
-                {cat === 'hybrid' && <Box size={18} />}
-                {cat === 'hybrid' ? 'WEB + MOBILE' : cat.toUpperCase()}
+                {cat === 'web' && <Laptop size={17} />}
+                {cat === 'mobile' && <Smartphone size={17} />}
+                {cat === 'hybrid' && <Box size={17} />}
+                {cat === 'hybrid' ? 'Web + Mobile' : cat === 'web' ? 'Web' : 'Mobile'}
               </button>
             ))}
           </div>
 
-          {/* Static High-Contrast Banner */}
-          <div className="mono" style={{
-            background: 'linear-gradient(90deg, #00f5ff 0%, #00d2ff 100%)',
-            padding: '0.82rem 2.5rem',
-            borderRadius: '100px',
-            fontSize: '0.75rem',
-            fontWeight: 900,
-            color: '#000',
+          {/* Clarity Banner */}
+          <div style={{
+            background: 'var(--accent-soft)',
+            border: '1px solid rgba(217, 93, 57, 0.25)',
+            padding: '0.7rem 1.6rem',
+            borderRadius: '999px',
+            fontSize: '0.85rem',
+            fontWeight: 600,
+            color: 'var(--text-primary)',
             display: 'flex',
             alignItems: 'center',
-            gap: '1rem',
-            boxShadow: '0 0 40px rgba(0, 245, 255, 0.3)'
+            gap: '0.65rem',
           }}>
-            <ShieldCheck size={16} />
-            FIXED PROJECT QUOTES: NO MONTHLY FEES, NO HIDDEN COSTS.
+            <ShieldCheck size={16} style={{ color: 'var(--accent-color)' }} />
+            Fixed project quotes for development. Ongoing maintenance is billed separately.
           </div>
         </div>
 
@@ -395,34 +394,32 @@ const FreelancePage = () => {
         <AnimatePresence mode="wait">
           <motion.div
             key={activeCategory}
-            initial={{ opacity: 0, scale: 0.98 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 1.02 }}
-            transition={{ duration: 0.4 }}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.3 }}
             className="grid-responsive"
-            style={{ marginBottom: '6rem' }}
+            style={{ marginBottom: '5.5rem' }}
           >
             {pricingData[activeCategory].map((plan, index) => (
               <motion.div
                 key={plan.name}
                 onClick={() => setSelectedPlan(plan)}
-                initial={{ opacity: 0, y: 30 }}
+                initial={{ opacity: 0, y: 20 }}
                 animate={{
                   opacity: 1,
                   y: 0,
-                  scale: selectedPlan.name === plan.name ? 1.02 : 1,
-                  borderColor: selectedPlan.name === plan.name ? '#00f5ff' : plan.popular ? 'rgba(0, 245, 255, 0.3)' : 'rgba(0, 245, 255, 0.1)'
+                  borderColor: selectedPlan.name === plan.name ? 'var(--accent-color)' : plan.popular ? 'var(--border-strong)' : 'var(--border-subtle)'
                 }}
-                whileHover={{ scale: selectedPlan.name === plan.name ? 1.02 : 1.01 }}
-                transition={{ duration: 0.6, delay: index * 0.1 }}
-                className="hologram-card technical-border"
+                whileHover={{ y: -4 }}
+                transition={{ duration: 0.4, delay: index * 0.06 }}
+                className="bento-card"
                 style={{
-                  padding: '2.5rem',
+                  padding: '2.25rem',
                   display: 'flex',
                   flexDirection: 'column',
                   height: '100%',
-                  background: selectedPlan.name === plan.name ? 'rgba(0, 245, 255, 0.05)' : plan.popular ? 'rgba(0, 245, 255, 0.03)' : 'rgba(8, 8, 12, 0.4)',
-                  boxShadow: selectedPlan.name === plan.name ? '0 0 30px rgba(0, 245, 255, 0.2)' : plan.popular ? '0 0 30px rgba(0, 245, 255, 0.1)' : 'none',
+                  background: selectedPlan.name === plan.name ? 'var(--bg-muted)' : 'var(--bg-surface)',
                   cursor: 'pointer',
                   position: 'relative'
                 }}
@@ -430,100 +427,99 @@ const FreelancePage = () => {
                 {plan.popular && (
                   <div style={{
                     position: 'absolute',
-                    top: '1rem',
-                    right: '1rem',
-                    background: '#00f5ff',
-                    color: '#000',
-                    padding: '0.2rem 0.6rem',
-                    fontSize: '0.6rem',
-                    fontWeight: 900,
-                    borderRadius: '2px',
-                    fontFamily: 'var(--font-mono)'
+                    top: '1.25rem',
+                    right: '1.25rem',
+                    background: 'var(--accent-color)',
+                    color: '#fff',
+                    padding: '0.25rem 0.75rem',
+                    fontSize: '0.72rem',
+                    fontWeight: 700,
+                    borderRadius: '999px',
                   }}>
-                    RECOMMENDED
+                    Recommended
                   </div>
                 )}
 
-                <div style={{ color: '#00f5ff', marginBottom: '1.5rem' }}>
+                <div style={{ color: 'var(--accent-color)', marginBottom: '1.25rem' }}>
                   {plan.icon}
                 </div>
 
-                <h3 className="mono" style={{ fontSize: '1.5rem', marginBottom: '0.5rem', color: '#fff' }}>
+                <h3 style={{ fontSize: '1.4rem', fontWeight: 800, marginBottom: '0.5rem', color: 'var(--text-primary)' }}>
                   {plan.name}
                 </h3>
 
-                <div style={{ marginBottom: '1.5rem' }}>
-                  <div className="mono" style={{ fontSize: '0.65rem', color: 'rgba(0, 245, 255, 0.5)', marginBottom: '0.3rem', letterSpacing: '0.05em' }}>
-                    // INVESTMENT_RANGE
+                <div style={{ marginBottom: '1.25rem' }}>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: '0.25rem' }}>
+                    Estimated Investment
                   </div>
-                  <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#00f5ff' }}>
+                  <div style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--text-primary)' }}>
                     {plan.range}
                   </div>
-                  <div className="mono" style={{ fontSize: '0.6rem', color: 'rgba(255, 255, 255, 0.3)', marginTop: '0.2rem' }}>
-                    TOTAL PROJECT COST
+                  <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '0.2rem' }}>
+                    Total project cost
                   </div>
-                  <div className="mono" style={{ fontSize: '0.7rem', color: 'rgba(255, 255, 255, 0.4)', marginTop: '0.3rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                    <Clock size={12} /> DELIVERY GOAL: {plan.duration}
+                  <div style={{ fontSize: '0.82rem', color: 'var(--accent-color)', fontWeight: 600, marginTop: '0.45rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                    <Clock size={13} /> Delivery: {plan.duration}
                   </div>
                 </div>
 
-                <p style={{ fontSize: '0.9rem', color: 'rgba(255, 255, 255, 0.6)', marginBottom: '2rem', minHeight: '3.6rem' }}>
+                <p style={{ fontSize: '0.92rem', color: 'var(--text-secondary)', marginBottom: '1.75rem', lineHeight: 1.6 }}>
                   {plan.description}
                 </p>
 
-                <div style={{ flexGrow: 1, marginBottom: '2.5rem' }}>
-                  <div className="mono" style={{ fontSize: '0.65rem', color: 'rgba(255, 255, 255, 0.4)', marginBottom: '1rem' }}>
-                    // INCLUDED_SYSTEMS
+                <div style={{ flexGrow: 1, marginBottom: '1rem' }}>
+                  <div style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.9rem' }}>
+                    What’s Included
                   </div>
-                  <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '0.8rem', marginBottom: '2rem' }}>
+                  <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '0.7rem', marginBottom: '1.75rem' }}>
                     {plan.features.map((feature, i) => (
-                      <li key={i} style={{ display: 'flex', alignItems: 'start', gap: '0.7rem', fontSize: '0.85rem', color: 'rgba(255, 255, 255, 0.8)' }}>
-                        <CheckCircle2 size={16} style={{ color: '#00f5ff', flexShrink: 0, marginTop: '0.1rem' }} />
+                      <li key={i} style={{ display: 'flex', alignItems: 'start', gap: '0.65rem', fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
+                        <CheckCircle2 size={16} style={{ color: 'var(--accent-color)', flexShrink: 0, marginTop: '0.15rem' }} />
                         <span>{feature}</span>
                       </li>
                     ))}
                   </ul>
 
-                  <div className="mono" style={{ fontSize: '0.65rem', color: 'rgba(255, 255, 255, 0.4)', marginBottom: '1.2rem' }}>
-                    // PROJECT_MILESTONES
+                  <div style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '1rem' }}>
+                    Project Milestones
                   </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
                     {plan.monthlyBreakdown.map((item, i) => (
                       <div key={i} style={{
                         position: 'relative',
-                        paddingLeft: '1.8rem',
-                        borderLeft: i === plan.monthlyBreakdown.length - 1 ? 'none' : '1px dashed rgba(0, 245, 255, 0.2)',
-                        paddingBottom: i === plan.monthlyBreakdown.length - 1 ? '0' : '1.5rem'
+                        paddingLeft: '1.5rem',
+                        borderLeft: i === plan.monthlyBreakdown.length - 1 ? 'none' : '1px dashed var(--border-strong)',
+                        paddingBottom: i === plan.monthlyBreakdown.length - 1 ? '0' : '1.1rem'
                       }}>
                         <div style={{
                           position: 'absolute',
-                          left: '-6px',
-                          top: '0',
-                          width: '11px',
-                          height: '11px',
+                          left: '-5px',
+                          top: '0.2rem',
+                          width: '9px',
+                          height: '9px',
                           borderRadius: '50%',
-                          background: '#010103',
-                          border: '2px solid #00f5ff',
+                          background: 'var(--bg-surface)',
+                          border: '2px solid var(--accent-color)',
                           zIndex: 1
                         }} />
-                        <span className="mono" style={{ color: '#00f5ff', fontWeight: 800, display: 'block', fontSize: '0.7rem', marginBottom: '0.2rem' }}>{item.month}:</span>
-                        <span style={{ color: 'rgba(255, 255, 255, 0.7)', fontSize: '0.8rem', lineHeight: 1.4 }}>{item.focus}</span>
+                        <span style={{ color: 'var(--text-primary)', fontWeight: 700, display: 'block', fontSize: '0.82rem', marginBottom: '0.15rem' }}>{item.month}</span>
+                        <span style={{ color: 'var(--text-secondary)', fontSize: '0.82rem', lineHeight: 1.4 }}>{item.focus}</span>
                       </div>
                     ))}
                   </div>
 
-                  <div className="mono" style={{ fontSize: '0.65rem', color: 'rgba(255, 255, 255, 0.4)', marginTop: '2rem', marginBottom: '1rem' }}>
-                    // SAMPLE_PROJECTS
+                  <div style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-primary)', marginTop: '1.75rem', marginBottom: '0.75rem' }}>
+                    Example Projects
                   </div>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem' }}>
                     {plan.samples.map((sample, i) => (
                       <span key={i} style={{
-                        fontSize: '0.7rem',
-                        background: 'rgba(0, 245, 255, 0.05)',
-                        padding: '0.3rem 0.6rem',
-                        borderRadius: '2px',
-                        color: 'rgba(0, 245, 255, 0.7)',
-                        border: '1px solid rgba(0, 245, 255, 0.1)'
+                        fontSize: '0.75rem',
+                        background: 'var(--primary-color)',
+                        padding: '0.3rem 0.65rem',
+                        borderRadius: '999px',
+                        color: 'var(--text-secondary)',
+                        border: '1px solid var(--border-subtle)'
                       }}>
                         {sample}
                       </span>
@@ -538,160 +534,188 @@ const FreelancePage = () => {
         {/* Pricing Model FAQ Section */}
         <div className="grid-responsive" style={{ gap: '2rem' }}>
           <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            className="hologram-card technical-border"
-            style={{ padding: '2.5rem', background: 'rgba(2, 2, 4, 0.6)' }}
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="bento-card"
+            style={{ padding: '2.25rem' }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '2rem', color: '#00f5ff' }}>
-              <HelpCircle size={24} />
-              <h3 className="mono" style={{ margin: 0 }}>Model_Clarification_FAQ</h3>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.75rem', color: 'var(--accent-color)' }}>
+              <HelpCircle size={22} />
+              <h3 style={{ margin: 0, color: 'var(--text-primary)', fontSize: '1.2rem', fontWeight: 700 }}>Pricing FAQ</h3>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.35rem' }}>
               <div>
-                <div className="mono" style={{ color: '#00f5ff', fontSize: '0.75rem', marginBottom: '0.4rem' }}>Q: Is this a monthly subscription?</div>
-                <div style={{ color: 'rgba(255, 255, 255, 0.7)', fontSize: '0.85rem', lineHeight: 1.6 }}>
-                  NO. All prices shown are for the <span style={{ color: '#fff' }}>TOTAL project</span>. You pay for the completed product, not for the time spent every month.
+                <div style={{ color: 'var(--text-primary)', fontSize: '0.92rem', fontWeight: 700, marginBottom: '0.35rem' }}>Is this a monthly subscription?</div>
+                <div style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', lineHeight: 1.6 }}>
+                  No. All prices shown are for the <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>total project</span>. You pay for the completed product, not for the time spent every month.
                 </div>
               </div>
               <div>
-                <div className="mono" style={{ color: '#00f5ff', fontSize: '0.75rem', marginBottom: '0.4rem' }}>Q: Why is there a price range?</div>
-                <div style={{ color: 'rgba(255, 255, 255, 0.7)', fontSize: '0.85rem', lineHeight: 1.6 }}>
-                  Final cost depends on <span style={{ color: '#fff' }}>features and complexity</span>. A simple app is ₹X, while an app with AI and custom dashboards is ₹Y.
+                <div style={{ color: 'var(--text-primary)', fontSize: '0.92rem', fontWeight: 700, marginBottom: '0.35rem' }}>Why is there a price range?</div>
+                <div style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', lineHeight: 1.6 }}>
+                  Final cost depends on <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>features and complexity</span>. A simpler app sits near the lower end, while custom dashboards and AI workflows sit higher.
                 </div>
               </div>
               <div>
-                <div className="mono" style={{ color: '#00f5ff', fontSize: '0.75rem', marginBottom: '0.4rem' }}>Q: Who owns the final codebase?</div>
-                <div style={{ color: 'rgba(255, 255, 255, 0.7)', fontSize: '0.85rem', lineHeight: 1.6 }}>
-                  <span style={{ color: '#fff' }}>You do.</span> Upon final payment, 100% of the Intellectual Property and raw code is transferred to your organization.
+                <div style={{ color: 'var(--text-primary)', fontSize: '0.92rem', fontWeight: 700, marginBottom: '0.35rem' }}>Who owns the final codebase?</div>
+                <div style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', lineHeight: 1.6 }}>
+                  <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>You do.</span> Upon final payment, 100% of the intellectual property and source code is transferred to you.
                 </div>
               </div>
               <div>
-                <div className="mono" style={{ color: '#00f5ff', fontSize: '0.75rem', marginBottom: '0.4rem' }}>Q: Is Fixed-Price better than Hourly?</div>
-                <div style={{ color: 'rgba(255, 255, 255, 0.7)', fontSize: '0.85rem', lineHeight: 1.6 }}>
-                  YES. Hourly billing lead to surprise costs. Fixed quotes give you <span style={{ color: '#fff' }}>100% budget certainty</span> from day one.
+                <div style={{ color: 'var(--text-primary)', fontSize: '0.92rem', fontWeight: 700, marginBottom: '0.35rem' }}>Is fixed-price better than hourly?</div>
+                <div style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', lineHeight: 1.6 }}>
+                  Yes. Hourly billing can lead to surprise costs. Fixed quotes give you <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>100% budget certainty</span> from day one.
                 </div>
               </div>
             </div>
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            className="hologram-card technical-border"
-            style={{ padding: '2.5rem', background: 'rgba(2, 2, 4, 0.6)' }}
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="bento-card"
+            style={{ padding: '2.25rem' }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '2rem', color: '#00f5ff' }}>
-              <Activity size={24} />
-              <h3 className="mono" style={{ margin: 0 }}>Milestone_Protocol</h3>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.75rem', color: 'var(--accent-color)' }}>
+              <Activity size={22} />
+              <h3 style={{ margin: 0, color: 'var(--text-primary)', fontSize: '1.2rem', fontWeight: 700 }}>Milestone Process</h3>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.35rem' }}>
               <div>
-                <div className="mono" style={{ color: '#00f5ff', fontSize: '0.75rem', marginBottom: '0.4rem' }}>Q: When do payments happen?</div>
-                <div style={{ color: 'rgba(255, 255, 255, 0.7)', fontSize: '0.85rem', lineHeight: 1.6 }}>
-                  Our standard protocol is <span style={{ color: '#fff' }}>50% upfront</span> to initiate. The remaining <span style={{ color: '#fff' }}>50% is milestone-based</span>, paid as deliverables are approved.
+                <div style={{ color: 'var(--text-primary)', fontSize: '0.92rem', fontWeight: 700, marginBottom: '0.35rem' }}>When do payments happen?</div>
+                <div style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', lineHeight: 1.6 }}>
+                  Our standard approach is <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>50% upfront</span> to initiate. The remaining <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>50% is milestone-based</span>, paid as deliverables are approved.
                 </div>
               </div>
               <div>
-                <div className="mono" style={{ color: '#00f5ff', fontSize: '0.75rem', marginBottom: '0.4rem' }}>Q: What if the scope changes?</div>
-                <div style={{ color: 'rgba(255, 255, 255, 0.7)', fontSize: '0.85rem', lineHeight: 1.6 }}>
-                  Significant feature additions result in a <span style={{ color: '#fff' }}>scope revision</span> and a corresponding update to the project estimate.
+                <div style={{ color: 'var(--text-primary)', fontSize: '0.92rem', fontWeight: 700, marginBottom: '0.35rem' }}>What if the scope changes?</div>
+                <div style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', lineHeight: 1.6 }}>
+                  Significant feature additions result in a <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>scope revision</span> and a corresponding update to the project estimate.
                 </div>
               </div>
               <div>
-                <div className="mono" style={{ color: '#00f5ff', fontSize: '0.75rem', marginBottom: '0.4rem' }}>Q: How do we track progress?</div>
-                <div style={{ color: 'rgba(255, 255, 255, 0.7)', fontSize: '0.85rem', lineHeight: 1.6 }}>
-                  We provide <span style={{ color: '#fff' }}>Weekly Syncs</span> and a private Staging URL where you can test the live progress of your build.
+                <div style={{ color: 'var(--text-primary)', fontSize: '0.92rem', fontWeight: 700, marginBottom: '0.35rem' }}>How do we track progress?</div>
+                <div style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', lineHeight: 1.6 }}>
+                  We provide <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>weekly syncs</span> and a private staging URL where you can test the live progress of your build.
                 </div>
               </div>
               <div>
-                <div className="mono" style={{ color: '#00f5ff', fontSize: '0.75rem', marginBottom: '0.4rem' }}>Q: Is there post-launch support?</div>
-                <div style={{ color: 'rgba(255, 255, 255, 0.7)', fontSize: '0.85rem', lineHeight: 1.6 }}>
-                  YES. Every project includes a <span style={{ color: '#fff' }}>30-day maintenance window</span> to fix any bugs and ensure a smooth transition.
+                <div style={{ color: 'var(--text-primary)', fontSize: '0.92rem', fontWeight: 700, marginBottom: '0.35rem' }}>Is there post-launch support & maintenance?</div>
+                <div style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', lineHeight: 1.6 }}>
+                  Yes. Every project includes a <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>30-day launch bug-fix window</span>. After that, ongoing maintenance, server/dependency updates, and feature additions carry <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>separate monthly or per-task maintenance charges</span>.
                 </div>
               </div>
             </div>
           </motion.div>
         </div>
 
-        {/* Clarification Note */}
+        {/* Ongoing Maintenance Plans */}
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="bento-card"
           style={{
-            marginTop: '4rem',
-            padding: '2.5rem',
-            background: 'linear-gradient(135deg, rgba(0, 245, 255, 0.05) 0%, rgba(0, 245, 255, 0.01) 100%)',
-            border: '1px solid rgba(0, 245, 255, 0.2)',
-            borderRadius: '12px',
-            position: 'relative',
-            overflow: 'hidden'
+            marginTop: '2.5rem',
+            padding: '2.25rem',
           }}
         >
-          <div style={{
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            width: '4px',
-            height: '100%',
-            background: '#00f5ff'
-          }} />
-
-          <div style={{ display: 'flex', gap: '1.5rem', alignItems: 'start' }}>
-            <div style={{
-              background: 'rgba(0, 245, 255, 0.1)',
-              padding: '0.8rem',
-              borderRadius: '8px',
-              color: '#00f5ff'
-            }}>
-              <ShieldCheck size={28} />
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.5rem' }}>
+            <div>
+              <span className="section-label" style={{ display: 'block', marginBottom: '0.35rem' }}>
+                Post-Launch Care
+              </span>
+              <h3 style={{ margin: 0, color: 'var(--text-primary)', fontSize: '1.3rem', fontWeight: 800 }}>
+                Ongoing Maintenance Charges
+              </h3>
             </div>
-            <div style={{ flex: 1 }}>
-              <h4 className="mono" style={{ color: '#00f5ff', margin: '0 0 1rem 0', fontSize: '1.1rem', letterSpacing: '0.1em' }}>
-                // PROJECT_CLARIFICATION_PROTOCOL
-              </h4>
-              <p style={{
-                color: 'rgba(255, 255, 255, 0.8)',
-                lineHeight: 1.7,
-                fontSize: '1rem',
-                margin: 0,
-                maxWidth: '1000px'
-              }}>
-                Please note that all listed pricing represents the <span style={{ color: '#00f5ff', fontWeight: 700 }}>Total Project Estimate</span> based on the initial scope.
-                Our engagements operate on a <span style={{ color: '#00f5ff', fontWeight: 700 }}>Fixed Project Price Model</span> — they are <span style={{ color: '#ff4d4d', fontWeight: 700, textDecoration: 'underline' }}>not monthly salaries or monthly rates</span>.
-                <br /><br />
-                The final project cost is <span style={{ color: '#fff' }}>milestone-based</span> and covers the entire development lifecycle, including design, building, testing, and deployment.
-                The actual pricing will <span style={{ color: '#fff', fontWeight: 700 }}>vary accordingly based on the specific features</span>, technical complexity, and scale of the project.
-                <br /><br />
-                Just to clarify, any estimates provided are project-wide totals. If the project scope increases or if it transitions into a long-term engagement, the pricing structure will be revised to reflect the new requirements.
+            <span style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+              Optional after your initial 30-day launch window
+            </span>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1.25rem' }}>
+            <div style={{ padding: '1.35rem', borderRadius: '16px', background: 'var(--primary-color)', border: '1px solid var(--border-subtle)' }}>
+              <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--accent-color)', marginBottom: '0.35rem' }}>
+                Basic Maintenance
+              </div>
+              <div style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '0.5rem' }}>
+                ₹6,000 – ₹10,000 / mo
+              </div>
+              <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.55, margin: 0 }}>
+                Uptime monitoring, dependency & security updates, backups, and minor bug fixes.
+              </p>
+            </div>
+
+            <div style={{ padding: '1.35rem', borderRadius: '16px', background: 'var(--primary-color)', border: '1px solid var(--border-subtle)' }}>
+              <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--accent-color)', marginBottom: '0.35rem' }}>
+                Growth & Feature Support
+              </div>
+              <div style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '0.5rem' }}>
+                ₹12,000 – ₹22,000 / mo
+              </div>
+              <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.55, margin: 0 }}>
+                Everything in Basic plus priority support, performance tuning, and ongoing UI/feature updates.
+              </p>
+            </div>
+
+            <div style={{ padding: '1.35rem', borderRadius: '16px', background: 'var(--primary-color)', border: '1px solid var(--border-subtle)' }}>
+              <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--accent-color)', marginBottom: '0.35rem' }}>
+                On-Demand / Per Task
+              </div>
+              <div style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '0.5rem' }}>
+                Custom Quote
+              </div>
+              <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.55, margin: 0 }}>
+                Pay only when you need specific updates, OS/store compliance fixes, or new modules.
               </p>
             </div>
           </div>
         </motion.div>
 
-        {/* Info Alert */}
+        {/* Clarification Note */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="bento-card"
           style={{
-            marginTop: '4rem',
-            padding: '1rem',
-            background: 'rgba(255, 255, 255, 0.02)',
-            borderLeft: '2px solid rgba(255, 255, 255, 0.1)',
-            fontSize: '0.8rem',
-            color: 'rgba(255, 255, 255, 0.4)',
-            fontFamily: 'var(--font-mono)',
-            textAlign: 'center'
+            marginTop: '2.5rem',
+            padding: '2.25rem',
+            background: 'var(--bg-muted)',
           }}
         >
-          [SYSTEM_MESSAGE]: Project timelines, final pricing, and deliverables are always defined clearly before starting the project to ensure technical alignment.
+          <div style={{ display: 'flex', gap: '1.25rem', alignItems: 'start', flexWrap: 'wrap' }}>
+            <div style={{
+              background: 'var(--accent-soft)',
+              padding: '0.75rem',
+              borderRadius: '12px',
+              color: 'var(--accent-color)'
+            }}>
+              <ShieldCheck size={24} />
+            </div>
+            <div style={{ flex: 1, minWidth: '240px' }}>
+              <h4 style={{ color: 'var(--text-primary)', margin: '0 0 0.75rem 0', fontSize: '1.05rem', fontWeight: 700 }}>
+                Project Clarification
+              </h4>
+              <p style={{
+                color: 'var(--text-secondary)',
+                lineHeight: 1.7,
+                fontSize: '0.94rem',
+                margin: 0,
+              }}>
+                All listed pricing represents the <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>Total Project Estimate</span> for initial design, development, testing, and deployment.
+                Ongoing maintenance, third-party hosting/API fees, and post-launch feature updates are <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>charged separately</span> after the 30-day launch window and are always defined clearly before starting.
+              </p>
+            </div>
+          </div>
         </motion.div>
       </div>
-
-      {/* Decorative Scanlines */}
-      <div className="scanner-line" />
     </div>
   );
 };

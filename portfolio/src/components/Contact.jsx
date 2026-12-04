@@ -1,25 +1,57 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Mail, Github, Linkedin, Twitter, Send, MapPin, ArrowUpRight, Activity, Shield, Wifi, Globe, FileText, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
+import React, { useState, useRef } from 'react';
+import { motion, AnimatePresence, useScroll, useTransform, useSpring } from 'framer-motion';
+import {
+  Mail,
+  Github,
+  Linkedin,
+  Send,
+  ArrowUpRight,
+  FileText,
+  CheckCircle2,
+  AlertCircle,
+  Loader2,
+  Clock,
+} from 'lucide-react';
 import emailjs from '@emailjs/browser';
-import resumeFile from "../assets/Rohan Resume.pdf";
+import resumeFile from '../assets/RohanResume.pdf';
+import LiveISTClock from './LiveISTClock';
+
+const inputStyle = {
+  padding: '0.95rem 1.1rem',
+  background: 'rgba(255, 255, 255, 0.06)',
+  border: '1px solid rgba(255, 255, 255, 0.14)',
+  borderRadius: '12px',
+  color: '#f6f4ef',
+  fontSize: '0.95rem',
+  outline: 'none',
+  fontFamily: 'var(--font-sans)',
+  transition: 'border-color 0.2s ease, background 0.2s ease',
+};
 
 const Contact = () => {
-  const formRef = useRef();
-  const [sigStr, setSigStr] = useState(98.2);
-  const [status, setStatus] = useState('idle'); // idle | sending | success | error
+  const sectionRef = useRef(null);
+  const formRef = useRef(null);
+  const [status, setStatus] = useState('idle');
   const [formData, setFormData] = useState({
     user_name: '',
     user_email: '',
-    message: ''
+    message: '',
   });
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setSigStr(prev => Math.min(100, Math.max(95, prev + (Math.random() - 0.5))));
-    }, 3000);
-    return () => clearInterval(interval);
-  }, []);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start end', 'end start'],
+  });
+
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 90,
+    damping: 24,
+    restDelta: 0.001,
+  });
+
+  const cardY = useTransform(smoothProgress, [0, 1], [50, -35]);
+  const leftColY = useTransform(smoothProgress, [0, 1], [20, -20]);
+  const rightColY = useTransform(smoothProgress, [0, 1], [-15, 25]);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -29,272 +61,267 @@ const Contact = () => {
     e.preventDefault();
     setStatus('sending');
 
-    // Use environment variables for EmailJS IDs
     const SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID;
     const TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
     const PUBLIC_KEY = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
 
-    emailjs.sendForm(SERVICE_ID, TEMPLATE_ID, formRef.current, PUBLIC_KEY)
-      .then((result) => {
-        console.log(result.text);
+    emailjs.sendForm(SERVICE_ID, TEMPLATE_ID, formRef.current, PUBLIC_KEY).then(
+      () => {
         setStatus('success');
         setFormData({ user_name: '', user_email: '', message: '' });
         setTimeout(() => setStatus('idle'), 5000);
-      }, (error) => {
-        console.log(error.text);
+      },
+      () => {
         setStatus('error');
         setTimeout(() => setStatus('idle'), 5000);
-      });
+      }
+    );
   };
 
   const socialLinks = [
-    { icon: <Github size={20} />, link: 'https://github.com/Rohan03march', label: 'GITHUB' },
-    { icon: <Linkedin size={20} />, link: 'https://www.linkedin.com/in/rohan-p-200r2002', label: 'LINKEDIN' },
+    { icon: <Github size={17} />, link: 'https://github.com/Rohan03march', label: 'GitHub' },
+    { icon: <Linkedin size={17} />, link: 'https://www.linkedin.com/in/rohan-p-200r2002', label: 'LinkedIn' },
   ];
 
   return (
-    <section id="contact" className="section container" style={{ position: 'relative' }}>
-      <div style={{ marginBottom: '5rem', position: 'relative' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1.5rem' }}>
-          <Wifi size={16} style={{ color: '#00f5ff' }} />
-          <span className="mono" style={{ color: '#00f5ff', fontWeight: 800, letterSpacing: '0.3em', fontSize: '0.7rem' }}>
-            ESTABLISH_COMM_LINK
-          </span>
-        </div>
-        <h2 style={{ fontSize: 'clamp(2.5rem, 6vw, 4.5rem)', fontWeight: 900, color: '#fff', letterSpacing: '-0.04em' }}>
-          Initiate <span className="text-glow" style={{ color: '#00f5ff' }}>Contact.</span>
-        </h2>
-      </div>
-
-      <div className="grid-responsive" style={{ alignItems: 'start', gap: 'clamp(3rem, 5vw, 5rem)' }}>
-
-        {/* Connection Intel */}
-        <motion.div
-          initial={{ opacity: 0, x: -30 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-        >
-          <div className="hologram-card technical-border" style={{ padding: '2.5rem', marginBottom: '3rem' }}>
-            <div className="scanner-line" />
-            <h3 className="mono" style={{ fontSize: '1.2rem', marginBottom: '1.5rem', fontWeight: 900, color: '#fff' }}>PORTAL_ACCESS</h3>
-            <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem', lineHeight: 1.8, marginBottom: '2rem' }}>
-              Currently available for high-priority architectural consulting and unique project deployments.
-              Sub-24h response latency guaranteed.
-            </p>
-
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1.5rem', alignItems: 'center' }}>
-              <a href="mailto:rohanp.dev@gmail.com" className="mono" style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.8rem',
-                fontSize: '0.9rem',
-                color: '#00f5ff',
+    <section ref={sectionRef} id="contact" className="section container" style={{ position: 'relative' }}>
+      <motion.div
+        style={{
+          y: cardY,
+          background: '#141416',
+          border: '1px solid var(--border-subtle)',
+          color: '#f4f3ef',
+          borderRadius: '32px',
+          padding: 'clamp(2rem, 5vw, 4rem)',
+          display: 'grid',
+          gridTemplateColumns: '1fr 1.05fr',
+          gap: 'clamp(2.5rem, 5vw, 4.5rem)',
+          alignItems: 'start',
+        }}
+        className="contact-ink-card"
+      >
+        {/* Left Info Column */}
+        <motion.div style={{ y: leftColY, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', height: '100%' }}>
+          <div>
+            <span
+              style={{
+                fontSize: '0.78rem',
+                fontWeight: 700,
+                letterSpacing: '0.14em',
+                textTransform: 'uppercase',
+                color: 'var(--accent-color)',
+                display: 'inline-block',
+                marginBottom: '1rem',
+              }}
+            >
+              Contact
+            </span>
+            <h2
+              style={{
+                fontSize: 'clamp(2.2rem, 4.5vw, 3.4rem)',
                 fontWeight: 800,
-                textDecoration: 'none',
-                filter: 'drop-shadow(0 0 5px rgba(0, 245, 255, 0.4))',
-                padding: '0.8rem 1.2rem',
-                background: 'rgba(0, 245, 255, 0.05)',
-                border: '1px solid rgba(0, 245, 255, 0.1)',
-                borderRadius: '4px'
-              }}>
-                <Mail size={16} /> rohanp.dev@gmail.com
+                letterSpacing: '-0.03em',
+                lineHeight: 1.06,
+                marginBottom: '1.25rem',
+              }}
+            >
+              Let’s build something{' '}
+              <span className="editorial-serif" style={{ color: 'var(--accent-color)', fontSize: '1.08em' }}>
+                great
+              </span>{' '}
+              together.
+            </h2>
+            <p style={{ color: 'rgba(246, 244, 239, 0.72)', fontSize: '0.98rem', lineHeight: 1.75, maxWidth: '440px', marginBottom: '1.25rem' }}>
+              Available for full-stack web, mobile app development, and product consulting. Reach
+              out anytime and I’ll get back to you within 24 hours.
+            </p>
+            <div
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.5rem',
+                fontSize: '0.85rem',
+                color: 'rgba(246, 244, 239, 0.85)',
+                marginBottom: '2rem',
+                padding: '0.45rem 0.9rem',
+                borderRadius: '999px',
+                background: 'rgba(255, 255, 255, 0.06)',
+                border: '1px solid rgba(255, 255, 255, 0.1)',
+              }}
+            >
+              <Clock size={14} style={{ color: 'var(--accent-color)' }} />
+              <span>India · <LiveISTClock /></span>
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.85rem' }}>
+              <a
+                href="mailto:rohanp.dev@gmail.com"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.6rem',
+                  fontSize: '0.9rem',
+                  color: '#0c0c0e',
+                  fontWeight: 600,
+                  textDecoration: 'none',
+                  padding: '0.8rem 1.3rem',
+                  background: '#f4f3ef',
+                  borderRadius: '999px',
+                }}
+              >
+                <Mail size={16} style={{ color: 'var(--accent-color)' }} /> rohanp.dev@gmail.com
               </a>
 
               <a
                 href={resumeFile}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mono"
                 style={{
-                  display: 'flex',
+                  display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '0.8rem',
+                  gap: '0.55rem',
                   fontSize: '0.9rem',
-                  color: '#fff',
-                  fontWeight: 800,
+                  color: '#f6f4ef',
+                  fontWeight: 600,
                   textDecoration: 'none',
-                  padding: '0.8rem 1.2rem',
-                  background: 'rgba(255, 255, 255, 0.05)',
-                  border: '1px solid rgba(255, 255, 255, 0.1)',
-                  borderRadius: '4px',
-                  transition: 'all 0.3s ease'
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.background = 'rgba(0, 245, 255, 0.1)';
-                  e.currentTarget.style.borderColor = 'rgba(0, 245, 255, 0.5)';
-                  e.currentTarget.style.color = '#00f5ff';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.background = 'rgba(255, 255, 255, 0.05)';
-                  e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.1)';
-                  e.currentTarget.style.color = '#fff';
+                  padding: '0.8rem 1.3rem',
+                  background: 'rgba(255, 255, 255, 0.08)',
+                  border: '1px solid rgba(255, 255, 255, 0.16)',
+                  borderRadius: '999px',
                 }}
               >
-                <FileText size={16} /> VIEW_RESUME <ArrowUpRight size={14} />
+                <FileText size={16} /> Resume <ArrowUpRight size={14} />
               </a>
             </div>
-          </div>
 
-          <div style={{ display: 'flex', gap: '1.5rem' }}>
-            {socialLinks.map((social) => (
-              <a key={social.label} href={social.link} target="_blank" rel="noreferrer" className="hologram-card" style={{
-                padding: '0.8rem',
-                border: '1px solid rgba(0, 245, 255, 0.2)',
-                color: '#00f5ff',
-                transition: 'all 0.3s ease',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center'
-              }}>
-                {social.icon}
-              </a>
-            ))}
+            <div style={{ display: 'flex', gap: '0.75rem' }}>
+              {socialLinks.map((social) => (
+                <a
+                  key={social.label}
+                  href={social.link}
+                  target="_blank"
+                  rel="noreferrer"
+                  style={{
+                    padding: '0.65rem 1.1rem',
+                    borderRadius: '999px',
+                    background: 'rgba(255, 255, 255, 0.06)',
+                    border: '1px solid rgba(255, 255, 255, 0.12)',
+                    color: '#f6f4ef',
+                    textDecoration: 'none',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.5rem',
+                    fontSize: '0.85rem',
+                    fontWeight: 500,
+                  }}
+                >
+                  {social.icon}
+                  <span>{social.label}</span>
+                </a>
+              ))}
+            </div>
           </div>
         </motion.div>
 
-        {/* Transmission Form */}
+        {/* Right Form Column */}
         <motion.form
           ref={formRef}
-          initial={{ opacity: 0, x: 30 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-          className="hologram-card technical-border"
-          style={{ padding: '3rem', display: 'flex', flexDirection: 'column', gap: '2rem', position: 'relative' }}
           onSubmit={handleSubmit}
+          style={{
+            y: rightColY,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '1.15rem',
+          }}
         >
-          {/* EmailJS Hidden Fields */}
-          <input type="hidden" name="subject" value={`NEW_MISSION_BRIEFING // FROM: ${formData.user_name.toUpperCase() || 'ANONYMOUS'}`} />
-          <div className="scanner-line" />
+          <input
+            type="hidden"
+            name="subject"
+            value={`New Portfolio Message from ${formData.user_name || 'Visitor'}`}
+          />
 
-          {/* Form HUD */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1rem' }}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-              <span className="mono" style={{ fontSize: '0.55rem', color: '#00f5ff', opacity: 0.6 }}>SIG_STR</span>
-              <span className="mono" style={{ fontSize: '0.7rem', color: '#00f5ff' }}>{sigStr.toFixed(1)}%</span>
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', textAlign: 'right' }}>
-              <span className="mono" style={{ fontSize: '0.55rem', color: '#00f5ff', opacity: 0.6 }}>ENCRYPTION</span>
-              <span className="mono" style={{ fontSize: '0.7rem', color: '#00f5ff' }}>AES_256_ACTIVE</span>
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
-            <label className="mono" style={{ fontSize: '0.65rem', fontWeight: 800, textTransform: 'uppercase', color: '#00f5ff' }}>SENDER_IDENTITY</label>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+            <label style={{ fontSize: '0.84rem', fontWeight: 500, color: 'rgba(246, 244, 239, 0.8)' }}>
+              Name
+            </label>
             <input
               type="text"
               name="user_name"
               value={formData.user_name}
               onChange={handleChange}
-              placeholder="USER_NAME"
+              placeholder="Your name"
               required
-              style={{
-                padding: '1rem',
-                background: 'rgba(0, 245, 255, 0.02)',
-                border: '1px solid rgba(0, 245, 255, 0.1)',
-                color: '#fff',
-                fontSize: '1rem',
-                outline: 'none',
-                fontFamily: 'monospace'
-              }}
+              style={inputStyle}
             />
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
-            <label className="mono" style={{ fontSize: '0.65rem', fontWeight: 800, textTransform: 'uppercase', color: '#00f5ff' }}>COORDINATE_EMAIL</label>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+            <label style={{ fontSize: '0.84rem', fontWeight: 500, color: 'rgba(246, 244, 239, 0.8)' }}>
+              Email
+            </label>
             <input
               type="email"
               name="user_email"
               value={formData.user_email}
               onChange={handleChange}
-              placeholder="IDENTITY@HOST.EXT"
+              placeholder="you@example.com"
               required
-              style={{
-                padding: '1rem',
-                background: 'rgba(0, 245, 255, 0.02)',
-                border: '1px solid rgba(0, 245, 255, 0.1)',
-                color: '#fff',
-                fontSize: '1rem',
-                outline: 'none',
-                fontFamily: 'monospace'
-              }}
+              style={inputStyle}
             />
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
-            <label className="mono" style={{ fontSize: '0.65rem', fontWeight: 800, textTransform: 'uppercase', color: '#00f5ff' }}>DATA_PAYLOAD</label>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+            <label style={{ fontSize: '0.84rem', fontWeight: 500, color: 'rgba(246, 244, 239, 0.8)' }}>
+              Message
+            </label>
             <textarea
               name="message"
               value={formData.message}
               onChange={handleChange}
-              placeholder="Describe mission objectives..."
+              placeholder="Tell me about your project..."
               rows={4}
               required
-              style={{
-                padding: '1rem',
-                background: 'rgba(0, 245, 255, 0.02)',
-                border: '1px solid rgba(0, 245, 255, 0.1)',
-                color: '#fff',
-                fontSize: '1rem',
-                outline: 'none',
-                fontFamily: 'monospace',
-                resize: 'none'
-              }}
+              style={{ ...inputStyle, resize: 'vertical' }}
             />
           </div>
 
           <button
             type="submit"
             disabled={status === 'sending'}
-            className="hologram-card"
             style={{
-              padding: '1.2rem',
-              background: status === 'sending' ? 'rgba(0, 245, 255, 0.05)' : 'rgba(0, 245, 255, 0.1)',
-              border: '1px solid rgba(0, 245, 255, 0.4)',
-              color: '#00f5ff',
-              fontWeight: 800,
-              fontSize: '0.8rem',
+              padding: '0.95rem 1.5rem',
+              background: 'var(--accent-color)',
+              color: '#fff',
+              border: 'none',
+              borderRadius: '999px',
+              fontWeight: 600,
+              fontSize: '0.94rem',
               cursor: status === 'sending' ? 'not-allowed' : 'pointer',
-              fontFamily: 'var(--font-mono)',
-              textTransform: 'uppercase',
-              letterSpacing: '0.2em',
-              boxShadow: '0 0 20px rgba(0, 245, 255, 0.1)',
-              transition: 'all 0.3s ease',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: '1rem',
-              opacity: status === 'sending' ? 0.7 : 1
-            }}
-            onMouseEnter={(e) => {
-              if (status !== 'sending') {
-                e.currentTarget.style.background = 'rgba(0, 245, 255, 0.2)';
-                e.currentTarget.style.boxShadow = '0 0 30px rgba(0, 245, 255, 0.3)';
-              }
-            }}
-            onMouseLeave={(e) => {
-              if (status !== 'sending') {
-                e.currentTarget.style.background = 'rgba(0, 245, 255, 0.1)';
-                e.currentTarget.style.boxShadow = '0 0 20px rgba(0, 245, 255, 0.1)';
-              }
+              gap: '0.55rem',
+              opacity: status === 'sending' ? 0.7 : 1,
+              marginTop: '0.35rem',
             }}
           >
             {status === 'sending' ? (
               <>
-                <Loader2 size={18} className="animate-spin" /> DISPATCHING...
+                <Loader2 size={17} className="animate-spin" /> Sending...
               </>
             ) : status === 'success' ? (
               <>
-                <CheckCircle2 size={18} /> LINK_ESTABLISHED
+                <CheckCircle2 size={17} /> Message Sent
               </>
             ) : status === 'error' ? (
               <>
-                <AlertCircle size={18} /> UPLOAD_FAILED
+                <AlertCircle size={17} /> Failed to Send
               </>
             ) : (
               <>
-                <Send size={18} /> ESTABLISH_LINK
+                <Send size={16} /> Send Message
               </>
             )}
           </button>
@@ -302,57 +329,49 @@ const Contact = () => {
           <AnimatePresence>
             {status === 'success' && (
               <motion.div
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
                 style={{
-                  position: 'absolute',
-                  bottom: '1rem',
-                  left: '3rem',
-                  right: '3rem',
-                  padding: '1rem',
-                  background: 'rgba(0, 255, 136, 0.1)',
-                  border: '1px solid rgba(0, 255, 136, 0.3)',
-                  color: '#00ff88',
-                  fontSize: '0.7rem',
+                  padding: '0.8rem 1rem',
+                  background: 'rgba(34, 197, 94, 0.14)',
+                  border: '1px solid rgba(34, 197, 94, 0.3)',
+                  color: '#86efac',
+                  fontSize: '0.85rem',
                   textAlign: 'center',
-                  borderRadius: '2px'
+                  borderRadius: '12px',
                 }}
-                className="mono"
               >
-                [MESSAGE_ENCRYPTED_AND_DISPATCHED] // RESPONSE_EXPECTED_SOON.
+                Thanks! Your message has been sent.
               </motion.div>
             )}
             {status === 'error' && (
               <motion.div
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
                 style={{
-                  position: 'absolute',
-                  bottom: '1rem',
-                  left: '3rem',
-                  right: '3rem',
-                  padding: '1rem',
-                  background: 'rgba(255, 0, 85, 0.1)',
-                  border: '1px solid rgba(255, 0, 85, 0.3)',
-                  color: '#ff0055',
-                  fontSize: '0.7rem',
+                  padding: '0.8rem 1rem',
+                  background: 'rgba(239, 68, 68, 0.14)',
+                  border: '1px solid rgba(239, 68, 68, 0.3)',
+                  color: '#fca5a5',
+                  fontSize: '0.85rem',
                   textAlign: 'center',
-                  borderRadius: '2px'
+                  borderRadius: '12px',
                 }}
-                className="mono"
               >
-                [COMM_FAILURE] // CHECK_CREDENTIALS_AND_RETRY.
+                Something went wrong. Please try again or email directly.
               </motion.div>
             )}
           </AnimatePresence>
         </motion.form>
-      </div>
+      </motion.div>
+
       <style>{`
-        .grid-responsive {
-           display: grid;
-           grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        @media (max-width: 900px) {
+          .contact-ink-card {
+            grid-template-columns: 1fr !important;
+          }
         }
       `}</style>
     </section>
@@ -360,4 +379,3 @@ const Contact = () => {
 };
 
 export default Contact;
-

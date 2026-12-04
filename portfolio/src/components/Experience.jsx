@@ -1,144 +1,326 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { Building2, Activity, Shield, Terminal } from 'lucide-react';
+import React, { useRef } from 'react';
+import { motion, useScroll, useTransform, useSpring } from 'framer-motion';
+import { Building2, Calendar, Briefcase } from 'lucide-react';
 
 const experiences = [
   {
+    company: 'Itechpiller',
+    role: 'Full Stack Web & Mobile Developer',
+    period: 'Jul 2026 – Present',
+    type: 'Current',
+    current: true,
+    description:
+      'Building a comprehensive healthcare platform across both web and mobile applications, focusing on seamless patient and provider workflows, responsive UI, and reliable real-time backend architecture.',
+    tags: ['React Native', 'React', 'Healthcare', 'Web & Mobile', 'Real-time APIs'],
+  },
+  {
     company: 'Source One',
-    role: 'Full_Stack_Developer',
+    role: 'Full Stack Developer',
     period: 'Sep 2024 – Present',
-    description: 'Working on a full-stack job platform with dashboards, employee management, and recruiter workflows. Integrated Firebase Auth, Firestore, Storage, and improved UI/UX performance and responsiveness.',
-    id: 'LOG_01',
-    status: 'ACTIVE'
+    type: 'Full-Time',
+    current: true,
+    description:
+      'Working on a full-stack job platform with dashboards, employee management, and recruiter workflows. Integrated Firebase Auth, Firestore, Storage, and improved UI/UX performance and responsiveness.',
+    tags: ['React', 'Firebase Auth', 'Firestore', 'Dashboards', 'Storage'],
   },
   {
     company: 'ISKCON Bangalore',
-    role: 'Full_Stack_App/Web_Developer',
+    role: 'Full Stack App & Web Developer',
     period: 'Jul 2024 – Jan 2025',
-    description: 'Built SEO-optimized full-stack websites and event platforms handling thousands of users. Implemented Firebase Authentication, Cloud Functions, and improved performance reducing load time by 40%.',
-    id: 'LOG_02',
-    status: 'COMPLETE'
+    type: 'Full-Time',
+    current: false,
+    description:
+      'Built SEO-optimized full-stack websites and event platforms handling thousands of users. Implemented Firebase Authentication, Cloud Functions, and improved performance reducing load time by 40%.',
+    tags: ['React Native', 'Next.js', 'Cloud Functions', 'SEO', '40% Faster Load'],
   },
   {
-    company: 'Skill Box - Freelancer',
-    role: 'React_Native_Developer',
+    company: 'Skill Box',
+    role: 'React Native Developer',
     period: 'Jan 2021 – Jul 2022',
-    description: 'Developed and deployed cross-platform mobile apps using React Native and Expo. Integrated payments, push notifications, analytics, and optimized app performance and stability.',
-    id: 'LOG_03',
-    status: 'COMPLETE'
+    type: 'Freelance',
+    current: false,
+    description:
+      'Developed and deployed cross-platform mobile apps using React Native and Expo. Integrated payments, push notifications, analytics, and optimized app performance and stability.',
+    tags: ['React Native', 'Expo', 'Payments', 'Push Notifications', 'Analytics'],
   },
   {
-    company: 'HealthKart - Freelancer',
-    role: 'UX/UI_Developer',
+    company: 'HealthKart',
+    role: 'UX/UI Developer',
     period: 'Jan 2021 – Apr 2023',
-    description: 'Built responsive product pages and UI components for e-commerce platforms like Amazon, Myntra, and Flipkart, improving conversions and mobile user experience.',
-    id: 'LOG_04',
-    status: 'COMPLETE'
-  }
+    type: 'Freelance',
+    current: false,
+    description:
+      'Built responsive product pages and UI components for e-commerce platforms like Amazon, Myntra, and Flipkart, improving conversions and mobile user experience.',
+    tags: ['HTML/CSS', 'JavaScript', 'E-Commerce UI', 'Responsive Design'],
+  },
 ];
 
-const ExperienceNode = ({ exp, index }) => (
-  <motion.div
-    initial={{ opacity: 0, x: 20 }}
-    whileInView={{ opacity: 1, x: 0 }}
-    viewport={{ once: true }}
-    transition={{ duration: 0.8, delay: index * 0.1, ease: [0.16, 1, 0.3, 1] }}
-    style={{ marginBottom: '5rem', position: 'relative', paddingLeft: 'clamp(1.5rem, 6vw, 4rem)' }}
-  >
-    {/* Energy Conduit Line */}
-    <div style={{ position: 'absolute', left: 0, top: 0, bottom: '-5rem', width: '2px', background: 'rgba(0, 245, 255, 0.1)' }}>
-      <motion.div
-        initial={{ height: 0 }}
-        whileInView={{ height: '100%' }}
-        transition={{ duration: 1.5, delay: index * 0.2 }}
-        style={{ width: '100%', background: '#00f5ff', boxShadow: '0 0 10px #00f5ff' }}
-      />
-    </div>
-
-    {/* Pulsing Node */}
-    <motion.div
-      initial={{ scale: 0 }}
-      whileInView={{ scale: 1 }}
-      style={{
-        position: 'absolute',
-        left: '-7px',
-        top: '1.5rem',
-        width: '16px',
-        height: '16px',
-        borderRadius: '50%',
-        background: '#020202',
-        border: '2px solid #00f5ff',
-        boxShadow: '0 0 15px #00f5ff',
-        zIndex: 2
-      }}
-    >
-      <motion.div
-        animate={{ scale: [1, 1.5, 1], opacity: [0.3, 0.6, 0.3] }}
-        transition={{ repeat: Infinity, duration: 2 }}
-        style={{ position: 'absolute', inset: -4, borderRadius: '50%', background: 'rgba(0, 245, 255, 0.2)' }}
-      />
-    </motion.div>
-
-    <div className="hologram-card technical-border" style={{ padding: 'clamp(1.2rem, 4vw, 2.5rem)' }}>
-      <div className="scanner-line" />
-
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '0.8rem', marginBottom: '1.5rem' }}>
-        <div style={{ minWidth: '200px', flex: 1 }}>
-          <span className="mono" style={{ fontSize: '0.65rem', color: '#00f5ff', opacity: 0.8, letterSpacing: '0.2em' }}>{exp.period} // {exp.id}</span>
-          <h3 className="mono" style={{
-            fontSize: 'clamp(1.1rem, 3vw, 1.6rem)',
-            marginTop: '0.4rem',
-            fontWeight: 800,
-            color: '#fff',
-            lineHeight: 1.2,
-            wordBreak: 'break-word',
-            overflowWrap: 'anywhere'
-          }}>
-            {exp.role}
-          </h3>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', color: 'rgba(255, 255, 255, 0.6)', fontWeight: 600, fontSize: '0.8rem', background: 'rgba(0, 245, 255, 0.03)', padding: '4px 12px', borderRadius: '4px', border: '1px solid rgba(0, 245, 255, 0.1)' }}>
-          <Building2 size={14} style={{ color: '#00f5ff' }} /> <span className="mono" style={{ letterSpacing: '0.05em' }}>{exp.company}</span>
-        </div>
-      </div>
-
-      <p style={{ color: 'var(--text-secondary)', lineHeight: 1.7, fontSize: '0.95rem', marginBottom: '1.5rem' }}>{exp.description}</p>
-
-      <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-        <div style={{ padding: '2px 8px', border: '1px solid rgba(0, 245, 255, 0.2)', borderRadius: '2px', fontSize: '0.55rem', color: '#00f5ff', fontFamily: 'monospace' }}>
-          STATUS: {exp.status}
-        </div>
-        <div style={{ display: 'flex', gap: '4px' }}>
-          {[1, 2, 3, 4].map(i => <div key={i} style={{ width: '4px', height: '1px', background: '#00f5ff', opacity: 0.3 }} />)}
-        </div>
-      </div>
-    </div>
-  </motion.div>
-);
-
 const Experience = () => {
-  return (
-    <section id="experience" className="section container" style={{ position: 'relative' }}>
-      <div style={{ marginBottom: '5rem', position: 'relative', zIndex: 1, textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1rem' }}>
-          <Activity size={16} style={{ color: '#00f5ff' }} />
-          <span className="mono" style={{ color: '#00f5ff', fontWeight: 800, letterSpacing: '0.3em', fontSize: '0.7rem' }}>
-            CHRONO_CORE_LOGS
-          </span>
-        </div>
-        <h2 style={{ fontSize: 'clamp(2.5rem, 6vw, 4.5rem)', fontWeight: 900, color: '#fff', letterSpacing: '-0.04em' }}>
-          Mission <span className="text-glow" style={{ color: '#00f5ff' }}>History.</span>
-        </h2>
-      </div>
+  const sectionRef = useRef(null);
+  const timelineRef = useRef(null);
 
-      <div style={{ maxWidth: '900px', margin: '0 auto' }}>
-        {experiences.map((exp, index) => (
-          <ExperienceNode key={exp.company + exp.period} exp={exp} index={index} />
-        ))}
+  const { scrollYProgress: sectionProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start end', 'end start'],
+  });
+
+  const { scrollYProgress: lineProgress } = useScroll({
+    target: timelineRef,
+    offset: ['start 80%', 'end 60%'],
+  });
+
+  const smoothSection = useSpring(sectionProgress, {
+    stiffness: 90,
+    damping: 24,
+    restDelta: 0.001,
+  });
+
+  const smoothLine = useSpring(lineProgress, {
+    stiffness: 100,
+    damping: 26,
+    restDelta: 0.001,
+  });
+
+  const headerY = useTransform(smoothSection, [0, 1], [20, -20]);
+
+  return (
+    <section ref={sectionRef} id="experience" className="section container" style={{ position: 'relative' }}>
+      {/* Header */}
+      <motion.div style={{ marginBottom: '3.75rem', y: headerY, maxWidth: '720px' }}>
+        <span className="section-label" style={{ display: 'inline-block', marginBottom: '0.75rem' }}>
+          Career
+        </span>
+        <h2
+          style={{
+            fontSize: 'clamp(2.2rem, 4.8vw, 3.5rem)',
+            fontWeight: 800,
+            color: 'var(--text-primary)',
+            letterSpacing: '-0.03em',
+            marginBottom: '0.85rem',
+          }}
+        >
+          Work{' '}
+          <span className="editorial-serif" style={{ color: 'var(--accent-color)', fontSize: '1.08em' }}>
+            experience.
+          </span>
+        </h2>
+        <p style={{ color: 'var(--text-secondary)', fontSize: '1.02rem', lineHeight: 1.7 }}>
+          5+ years building production web platforms, cross-platform mobile apps, and scalable
+          user experiences across startups and enterprise teams.
+        </p>
+      </motion.div>
+
+      {/* Timeline */}
+      <div
+        ref={timelineRef}
+        style={{
+          position: 'relative',
+          maxWidth: '980px',
+          paddingLeft: 'clamp(1.75rem, 4vw, 3rem)',
+        }}
+      >
+        {/* Background Line */}
+        <div
+          style={{
+            position: 'absolute',
+            left: '6px',
+            top: '1.8rem',
+            bottom: '1.8rem',
+            width: '2px',
+            background: 'var(--border-subtle)',
+          }}
+        />
+
+        {/* Animated Progress Line */}
+        <motion.div
+          style={{
+            position: 'absolute',
+            left: '6px',
+            top: '1.8rem',
+            bottom: '1.8rem',
+            width: '2px',
+            background: 'linear-gradient(180deg, var(--accent-color), rgba(224, 108, 72, 0.25))',
+            transformOrigin: 'top',
+            scaleY: smoothLine,
+          }}
+        />
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+          {experiences.map((exp, index) => (
+            <motion.div
+              key={exp.company + exp.period}
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-40px' }}
+              transition={{ duration: 0.55, delay: index * 0.06, ease: [0.16, 1, 0.3, 1] }}
+              whileHover={{ y: -4 }}
+              style={{ position: 'relative' }}
+            >
+              {/* Timeline Node Dot */}
+              <div
+                style={{
+                  position: 'absolute',
+                  left: 'calc(-1 * clamp(1.75rem, 4vw, 3rem) + 1px)',
+                  top: '1.85rem',
+                  width: '12px',
+                  height: '12px',
+                  borderRadius: '50%',
+                  background: exp.current ? 'var(--accent-color)' : 'var(--primary-color)',
+                  border: '2px solid var(--accent-color)',
+                  boxShadow: exp.current ? '0 0 14px rgba(224, 108, 72, 0.6)' : 'none',
+                  zIndex: 2,
+                }}
+              />
+
+              <div
+                className="bento-card"
+                style={{
+                  padding: 'clamp(1.5rem, 3.5vw, 2.25rem)',
+                  borderColor: exp.current ? 'rgba(224, 108, 72, 0.28)' : 'var(--border-subtle)',
+                }}
+              >
+                {/* Top Meta Row */}
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'flex-start',
+                    flexWrap: 'wrap',
+                    gap: '0.9rem',
+                    marginBottom: '1rem',
+                  }}
+                >
+                  <div>
+                    <div
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '0.5rem',
+                        fontSize: '0.84rem',
+                        fontWeight: 600,
+                        color: 'var(--accent-color)',
+                        marginBottom: '0.4rem',
+                      }}
+                    >
+                      <Calendar size={14} />
+                      <span>{exp.period}</span>
+                      {exp.current && (
+                        <span
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '0.35rem',
+                            padding: '0.15rem 0.55rem',
+                            borderRadius: '999px',
+                            background: 'rgba(34, 197, 94, 0.14)',
+                            color: '#4ade80',
+                            fontSize: '0.72rem',
+                            fontWeight: 700,
+                            marginLeft: '0.25rem',
+                          }}
+                        >
+                          <span
+                            style={{
+                              width: '6px',
+                              height: '6px',
+                              borderRadius: '50%',
+                              background: '#22c55e',
+                            }}
+                          />
+                          Active
+                        </span>
+                      )}
+                    </div>
+
+                    <h3
+                      style={{
+                        fontSize: 'clamp(1.2rem, 2.5vw, 1.48rem)',
+                        fontWeight: 800,
+                        color: 'var(--text-primary)',
+                        letterSpacing: '-0.02em',
+                      }}
+                    >
+                      {exp.role}
+                    </h3>
+                  </div>
+
+                  {/* Company & Type Pills */}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                    <span
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '0.45rem',
+                        padding: '0.42rem 0.9rem',
+                        borderRadius: '999px',
+                        background: 'var(--primary-color)',
+                        border: '1px solid var(--border-subtle)',
+                        color: 'var(--text-primary)',
+                        fontSize: '0.84rem',
+                        fontWeight: 600,
+                      }}
+                    >
+                      <Building2 size={14} style={{ color: 'var(--accent-color)' }} />
+                      {exp.company}
+                    </span>
+
+                    <span
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '0.35rem',
+                        padding: '0.42rem 0.8rem',
+                        borderRadius: '999px',
+                        background: 'var(--accent-soft)',
+                        color: 'var(--accent-color)',
+                        fontSize: '0.78rem',
+                        fontWeight: 600,
+                      }}
+                    >
+                      <Briefcase size={12} />
+                      {exp.type}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Description */}
+                <p
+                  style={{
+                    color: 'var(--text-secondary)',
+                    lineHeight: 1.75,
+                    fontSize: '0.96rem',
+                    marginBottom: '1.25rem',
+                  }}
+                >
+                  {exp.description}
+                </p>
+
+                {/* Tech & Highlight Tags */}
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem' }}>
+                  {exp.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      style={{
+                        padding: '0.28rem 0.72rem',
+                        borderRadius: '999px',
+                        background: 'var(--primary-color)',
+                        border: '1px solid var(--border-subtle)',
+                        fontSize: '0.76rem',
+                        fontWeight: 500,
+                        color: 'var(--text-secondary)',
+                      }}
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </motion.div>
+          ))}
+        </div>
       </div>
     </section>
   );
 };
 
 export default Experience;
-
