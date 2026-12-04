@@ -32,6 +32,7 @@ const Contact = () => {
   const sectionRef = useRef(null);
   const formRef = useRef(null);
   const [status, setStatus] = useState('idle');
+  const [errorDetail, setErrorDetail] = useState('');
   const [formData, setFormData] = useState({
     user_name: '',
     user_email: '',
@@ -60,20 +61,30 @@ const Contact = () => {
   const handleSubmit = (e) => {
     e.preventDefault();
     setStatus('sending');
+    setErrorDetail('');
 
     const SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID;
     const TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
     const PUBLIC_KEY = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
 
-    emailjs.sendForm(SERVICE_ID, TEMPLATE_ID, formRef.current, PUBLIC_KEY).then(
+    if (!SERVICE_ID || !TEMPLATE_ID || !PUBLIC_KEY) {
+      setErrorDetail('Email service is not configured. Restart Vite if you just updated .env.');
+      setStatus('error');
+      setTimeout(() => setStatus('idle'), 6000);
+      return;
+    }
+
+    emailjs.sendForm(SERVICE_ID, TEMPLATE_ID, formRef.current, { publicKey: PUBLIC_KEY }).then(
       () => {
         setStatus('success');
         setFormData({ user_name: '', user_email: '', message: '' });
         setTimeout(() => setStatus('idle'), 5000);
       },
-      () => {
+      (err) => {
+        console.error('EmailJS failed:', err);
+        setErrorDetail(err?.text || err?.message || 'Something went wrong. Please try again or email directly.');
         setStatus('error');
-        setTimeout(() => setStatus('idle'), 5000);
+        setTimeout(() => setStatus('idle'), 6000);
       }
     );
   };
@@ -360,7 +371,7 @@ const Contact = () => {
                   borderRadius: '12px',
                 }}
               >
-                Something went wrong. Please try again or email directly.
+                {errorDetail || 'Something went wrong. Please try again or email directly.'}
               </motion.div>
             )}
           </AnimatePresence>
