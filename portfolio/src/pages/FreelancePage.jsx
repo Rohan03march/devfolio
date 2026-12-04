@@ -27,7 +27,7 @@ const pricingData = {
       name: "Starter Web",
       range: "₹25,000 – ₹45,000",
       usdRange: "$600 – $1,100",
-      duration: "10 – 20 Days",
+      duration: "1 – 2 Weeks",
       description: "Ideal for professional landing pages and conversion-focused business sites.",
       features: [
         "Responsive SEO-Optimized Website",
@@ -46,9 +46,9 @@ const pricingData = {
     },
     {
       name: "Professional Web",
-      range: "₹50,000 – ₹85,000",
-      usdRange: "$1,200 – $2,200",
-      duration: "4 – 8 Weeks",
+      range: "₹55,000 – ₹95,000",
+      usdRange: "$1,400 – $2,400",
+      duration: "3 – 5 Weeks",
       description: "Scalable web applications with complex logic and database integrations.",
       features: [
         "Advanced Management Dashboards",
@@ -71,7 +71,7 @@ const pricingData = {
       name: "Advanced SaaS",
       range: "₹1,50,000 – ₹3,00,000+",
       usdRange: "$3,500 – $7,000+",
-      duration: "3 – 5 Months",
+      duration: "8 – 12 Weeks",
       description: "Enterprise-grade SaaS platforms built for high-scale performance.",
       features: [
         "Full-stack Multi-tenant SaaS",
@@ -96,7 +96,7 @@ const pricingData = {
       name: "Basic App",
       range: "₹35,000 – ₹60,000",
       usdRange: "$850 – $1,500",
-      duration: "3 – 4 Weeks",
+      duration: "2 – 3 Weeks",
       description: "User-friendly mobile applications focused on core utility and performance.",
       features: [
         "iOS & Android (Cross-platform)",
@@ -115,9 +115,9 @@ const pricingData = {
     },
     {
       name: "Pro Mobile App",
-      range: "₹70,000 – ₹1,20,000",
+      range: "₹75,000 – ₹1,30,000",
       usdRange: "$1,800 – $3,200",
-      duration: "8 – 12 Weeks",
+      duration: "4 – 7 Weeks",
       description: "High-performance apps with complex offline capabilities and custom logic.",
       features: [
         "Native Device API Integration",
@@ -138,9 +138,9 @@ const pricingData = {
     },
     {
       name: "Advanced Mobile",
-      range: "₹1,30,000 – ₹2,20,000+",
-      usdRange: "$3,500 – $6,000+",
-      duration: "5 – 7 Months",
+      range: "₹1,80,000 – ₹3,20,000+",
+      usdRange: "$4,000 – $7,500+",
+      duration: "8 – 14 Weeks",
       description: "Large-scale mobile ecosystems with proprietary features and high security.",
       features: [
         "High-Security Data Encryption",
@@ -162,9 +162,9 @@ const pricingData = {
   hybrid: [
     {
       name: "Full Ecosystem",
-      range: "₹1,50,000 – ₹2,80,000+",
-      usdRange: "$4,000 – $7,500+",
-      duration: "6 – 10 Months",
+      range: "₹2,00,000 – ₹3,80,000+",
+      usdRange: "$4,500 – $8,500+",
+      duration: "10 – 16 Weeks",
       description: "Complete digital ecosystem including Web Platform + Mobile Application.",
       features: [
         "Unified Centralized Backend",
@@ -185,9 +185,9 @@ const pricingData = {
     },
     {
       name: "Enterprise Solutions",
-      range: "₹3,50,000+",
-      usdRange: "$8,500+",
-      duration: "6+ Months (Custom)",
+      range: "₹4,00,000+",
+      usdRange: "$9,500+",
+      duration: "4 – 6 Months (Custom)",
       description: "Custom high-scale systems built for companies and full product cycles.",
       features: [
         "Scalable Microservices",
