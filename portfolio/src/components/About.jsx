@@ -42,24 +42,9 @@ const About = () => {
   const headerY = useTransform(smoothProgress, [0, 1], [35, -35]);
   const topRowY = useTransform(smoothProgress, [0, 1], [50, -50]);
   const bottomRowY = useTransform(smoothProgress, [0, 1], [80, -30]);
-  const bgGlowY = useTransform(smoothProgress, [0, 1], [-60, 80]);
 
   return (
     <section ref={sectionRef} id="about" className="section container" style={{ position: 'relative' }}>
-      <motion.div
-        style={{
-          position: 'absolute',
-          top: '15%',
-          left: '-10%',
-          width: '460px',
-          height: '460px',
-          borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(224, 108, 72, 0.08) 0%, transparent 70%)',
-          pointerEvents: 'none',
-          y: bgGlowY,
-          zIndex: 0,
-        }}
-      />
 
       <motion.div style={{ marginBottom: '3rem', y: headerY, position: 'relative', zIndex: 1 }}>
         <span className="section-label" style={{ display: 'inline-block', marginBottom: '0.75rem' }}>

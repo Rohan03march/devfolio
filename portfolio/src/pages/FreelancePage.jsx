@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Link } from 'react-router-dom';
 import {
   Zap,
   ShieldCheck,
@@ -9,6 +10,7 @@ import {
   CreditCard,
   Clock,
   ArrowRight,
+  ChevronLeft,
   ChevronRight,
   CheckCircle2,
   Terminal,
@@ -24,6 +26,7 @@ const pricingData = {
     {
       name: "Starter Web",
       range: "₹25,000 – ₹45,000",
+      usdRange: "$600 – $1,100",
       duration: "10 – 20 Days",
       description: "Ideal for professional landing pages and conversion-focused business sites.",
       features: [
@@ -44,6 +47,7 @@ const pricingData = {
     {
       name: "Professional Web",
       range: "₹50,000 – ₹85,000",
+      usdRange: "$1,200 – $2,200",
       duration: "4 – 8 Weeks",
       description: "Scalable web applications with complex logic and database integrations.",
       features: [
@@ -65,7 +69,8 @@ const pricingData = {
     },
     {
       name: "Advanced SaaS",
-      range: "₹90,000 – ₹1,50,000+",
+      range: "₹1,50,000 – ₹3,00,000+",
+      usdRange: "$3,500 – $7,000+",
       duration: "3 – 5 Months",
       description: "Enterprise-grade SaaS platforms built for high-scale performance.",
       features: [
@@ -90,6 +95,7 @@ const pricingData = {
     {
       name: "Basic App",
       range: "₹35,000 – ₹60,000",
+      usdRange: "$850 – $1,500",
       duration: "3 – 4 Weeks",
       description: "User-friendly mobile applications focused on core utility and performance.",
       features: [
@@ -110,6 +116,7 @@ const pricingData = {
     {
       name: "Pro Mobile App",
       range: "₹70,000 – ₹1,20,000",
+      usdRange: "$1,800 – $3,200",
       duration: "8 – 12 Weeks",
       description: "High-performance apps with complex offline capabilities and custom logic.",
       features: [
@@ -132,6 +139,7 @@ const pricingData = {
     {
       name: "Advanced Mobile",
       range: "₹1,30,000 – ₹2,20,000+",
+      usdRange: "$3,500 – $6,000+",
       duration: "5 – 7 Months",
       description: "Large-scale mobile ecosystems with proprietary features and high security.",
       features: [
@@ -155,6 +163,7 @@ const pricingData = {
     {
       name: "Full Ecosystem",
       range: "₹1,50,000 – ₹2,80,000+",
+      usdRange: "$4,000 – $7,500+",
       duration: "6 – 10 Months",
       description: "Complete digital ecosystem including Web Platform + Mobile Application.",
       features: [
@@ -177,6 +186,7 @@ const pricingData = {
     {
       name: "Enterprise Solutions",
       range: "₹3,50,000+",
+      usdRange: "$8,500+",
       duration: "6+ Months (Custom)",
       description: "Custom high-scale systems built for companies and full product cycles.",
       features: [
@@ -199,15 +209,59 @@ const pricingData = {
 
 const FreelancePage = () => {
   const [activeCategory, setActiveCategory] = useState('web');
-  const [selectedPlan, setSelectedPlan] = useState(pricingData.web[0]);
+  const [currency, setCurrency] = useState('INR');
+  const [selectedPlan, setSelectedPlan] = useState(pricingData.web[1] || pricingData.web[0]);
+  const [carouselIndex, setCarouselIndex] = useState(1);
+  const carouselRef = React.useRef(null);
 
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
 
+  const scrollToCard = (idx, instant = false) => {
+    const container = carouselRef.current;
+    if (!container) return;
+    const cards = container.querySelectorAll('.apple-carousel-card');
+    const target = cards[idx];
+    if (target) {
+      const targetLeft = target.offsetLeft - (container.clientWidth - target.clientWidth) / 2;
+      container.scrollTo({
+        left: Math.max(0, targetLeft),
+        behavior: instant ? 'auto' : 'smooth',
+      });
+      setCarouselIndex(idx);
+      setSelectedPlan(pricingData[activeCategory][idx]);
+    }
+  };
+
   useEffect(() => {
-    setSelectedPlan(pricingData[activeCategory][0]);
+    const defaultIdx = pricingData[activeCategory].length > 1 ? 1 : 0;
+    setSelectedPlan(pricingData[activeCategory][defaultIdx]);
+    setCarouselIndex(defaultIdx);
+    const timer = setTimeout(() => scrollToCard(defaultIdx, true), 40);
+    return () => clearTimeout(timer);
   }, [activeCategory]);
+
+  const handleCarouselScroll = () => {
+    const container = carouselRef.current;
+    if (!container) return;
+    const cards = Array.from(container.querySelectorAll('.apple-carousel-card'));
+    const containerCenter = container.scrollLeft + container.clientWidth / 2;
+    let closestIdx = 0;
+    let minDiff = Infinity;
+    cards.forEach((card, idx) => {
+      const cardCenter = card.offsetLeft + card.clientWidth / 2;
+      const diff = Math.abs(containerCenter - cardCenter);
+      if (diff < minDiff) {
+        minDiff = diff;
+        closestIdx = idx;
+      }
+    });
+    if (closestIdx !== carouselIndex) {
+      setCarouselIndex(closestIdx);
+      setSelectedPlan(pricingData[activeCategory][closestIdx]);
+    }
+  };
 
   const getLowerLimit = (range) => {
     return range.split('–')[0].trim();
@@ -223,19 +277,6 @@ const FreelancePage = () => {
       position: 'relative',
       overflow: 'hidden'
     }}>
-      {/* Background Ambience */}
-      <div style={{
-        position: 'absolute',
-        top: '-5%',
-        left: '50%',
-        transform: 'translateX(-50%)',
-        width: '80%',
-        height: '45%',
-        background: 'radial-gradient(circle, rgba(217, 93, 57, 0.08) 0%, transparent 70%)',
-        pointerEvents: 'none',
-        zIndex: 0
-      }} />
-
       <div className="container" style={{ position: 'relative', zIndex: 1 }}>
         {/* Header Section */}
         <div style={{ textAlign: 'center', marginBottom: '3.5rem' }}>
@@ -270,11 +311,11 @@ const FreelancePage = () => {
             </p>
 
             {/* Core Principles Row */}
-            <div style={{
+            <div className="freelance-principles" style={{
               display: 'flex',
               justifyContent: 'center',
-              gap: '1.25rem',
-              marginTop: '3rem',
+              gap: '1rem',
+              marginTop: '2.25rem',
               flexWrap: 'wrap'
             }}>
               {[
@@ -282,11 +323,11 @@ const FreelancePage = () => {
                 { icon: <Activity size={20} />, title: "Progress Payments", desc: "Pay only as we hit goals" },
                 { icon: <Layers size={20} />, title: "Feature-Driven", desc: "Price scales with complexity" }
               ].map((item, i) => (
-                <div key={i} className="bento-card" style={{
+                <div key={i} className="bento-card freelance-principle-card" style={{
                   display: 'flex',
                   alignItems: 'center',
                   gap: '0.9rem',
-                  padding: '0.9rem 1.4rem',
+                  padding: '0.9rem 1.3rem',
                   borderRadius: '14px'
                 }}>
                   <div style={{ color: 'var(--accent-color)' }}>{item.icon}</div>
@@ -301,7 +342,7 @@ const FreelancePage = () => {
         </div>
 
         {/* How it Works: The Simple 5-Step Process */}
-        <div style={{ marginBottom: '5.5rem' }}>
+        <div className="freelance-how-it-works" style={{ marginBottom: '5.5rem' }}>
           <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
             <h2 style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '0.4rem' }}>
               How It Works
@@ -309,7 +350,7 @@ const FreelancePage = () => {
             <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem' }}>A simple, transparent path from idea to launch.</p>
           </div>
 
-          <div style={{
+          <div className="freelance-steps-grid" style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
             gap: '1.25rem',
@@ -338,59 +379,111 @@ const FreelancePage = () => {
           alignItems: 'center',
           marginBottom: '4rem'
         }}>
-          <div style={{
+          {/* Category + Currency Row */}
+          <div className="freelance-controls-row" style={{
             display: 'flex',
             justifyContent: 'center',
+            alignItems: 'center',
             gap: '0.85rem',
             flexWrap: 'wrap',
-            marginBottom: '1.75rem'
+            marginBottom: '1.5rem',
+            width: '100%',
           }}>
-            {['web', 'mobile', 'hybrid'].map((cat) => (
-              <button
-                key={cat}
-                onClick={() => setActiveCategory(cat)}
-                style={{
-                  padding: '0.8rem 1.8rem',
-                  fontSize: '0.88rem',
-                  fontWeight: 600,
-                  borderRadius: '999px',
-                  background: activeCategory === cat ? 'var(--btn-solid-bg)' : 'var(--bg-surface)',
-                  color: activeCategory === cat ? 'var(--btn-solid-text)' : 'var(--text-secondary)',
-                  border: activeCategory === cat ? '1px solid var(--btn-solid-bg)' : '1px solid var(--border-subtle)',
-                  cursor: 'pointer',
-                  transition: 'all 0.25s ease',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.6rem'
-                }}
-              >
-                {cat === 'web' && <Laptop size={17} />}
-                {cat === 'mobile' && <Smartphone size={17} />}
-                {cat === 'hybrid' && <Box size={17} />}
-                {cat === 'hybrid' ? 'Web + Mobile' : cat === 'web' ? 'Web' : 'Mobile'}
-              </button>
-            ))}
+            <div className="freelance-tabs" style={{
+              display: 'inline-flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              padding: '0.3rem',
+              borderRadius: '999px',
+              background: 'var(--bg-surface)',
+              border: '1px solid var(--border-subtle)',
+              gap: '0.2rem',
+            }}>
+              {['web', 'mobile', 'hybrid'].map((cat) => (
+                <button
+                  key={cat}
+                  onClick={() => setActiveCategory(cat)}
+                  className="freelance-tab-btn"
+                  style={{
+                    padding: '0.6rem 1.25rem',
+                    fontSize: '0.84rem',
+                    fontWeight: 600,
+                    borderRadius: '999px',
+                    background: activeCategory === cat ? 'var(--btn-solid-bg)' : 'transparent',
+                    color: activeCategory === cat ? 'var(--btn-solid-text)' : 'var(--text-secondary)',
+                    border: 'none',
+                    cursor: 'pointer',
+                    transition: 'all 0.25s ease',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.45rem',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {cat === 'web' && <Laptop size={15} />}
+                  {cat === 'mobile' && <Smartphone size={15} />}
+                  {cat === 'hybrid' && <Box size={15} />}
+                  {cat === 'hybrid' ? 'Web + Mobile' : cat === 'web' ? 'Web' : 'Mobile'}
+                </button>
+              ))}
+            </div>
+
+            {/* INR / USD Currency Toggle */}
+            <div className="freelance-currency-pill" style={{
+              display: 'inline-flex',
+              padding: '0.3rem',
+              borderRadius: '999px',
+              background: 'var(--bg-surface)',
+              border: '1px solid var(--border-subtle)',
+              gap: '0.2rem',
+            }}>
+              {[
+                { id: 'INR', label: 'INR ₹' },
+                { id: 'USD', label: 'USD $' },
+              ].map((curr) => (
+                <button
+                  key={curr.id}
+                  onClick={() => setCurrency(curr.id)}
+                  className="freelance-currency-btn"
+                  style={{
+                    padding: '0.6rem 1rem',
+                    borderRadius: '999px',
+                    border: 'none',
+                    cursor: 'pointer',
+                    fontSize: '0.82rem',
+                    fontWeight: 700,
+                    background: currency === curr.id ? 'var(--accent-color)' : 'transparent',
+                    color: currency === curr.id ? '#fff' : 'var(--text-secondary)',
+                    transition: 'all 0.2s ease',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {curr.label}
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* Clarity Banner */}
-          <div style={{
+          <div className="freelance-clarity-banner" style={{
             background: 'var(--accent-soft)',
             border: '1px solid rgba(217, 93, 57, 0.25)',
-            padding: '0.7rem 1.6rem',
+            padding: '0.7rem 1.4rem',
             borderRadius: '999px',
-            fontSize: '0.85rem',
+            fontSize: '0.84rem',
             fontWeight: 600,
             color: 'var(--text-primary)',
             display: 'flex',
             alignItems: 'center',
-            gap: '0.65rem',
+            gap: '0.6rem',
+            textAlign: 'center',
           }}>
             <ShieldCheck size={16} style={{ color: 'var(--accent-color)' }} />
             Fixed project quotes for development. Ongoing maintenance is billed separately.
           </div>
         </div>
 
-        {/* Pricing Grid */}
+        {/* Apple-Style Horizontal Snap Carousel */}
         <AnimatePresence mode="wait">
           <motion.div
             key={activeCategory}
@@ -398,136 +491,242 @@ const FreelancePage = () => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.3 }}
-            className="grid-responsive"
-            style={{ marginBottom: '5.5rem' }}
+            style={{
+              marginBottom: '5rem',
+              position: 'relative',
+              width: '100vw',
+              marginLeft: 'calc(50% - 50vw)',
+            }}
           >
-            {pricingData[activeCategory].map((plan, index) => (
-              <motion.div
-                key={plan.name}
-                onClick={() => setSelectedPlan(plan)}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{
-                  opacity: 1,
-                  y: 0,
-                  borderColor: selectedPlan.name === plan.name ? 'var(--accent-color)' : plan.popular ? 'var(--border-strong)' : 'var(--border-subtle)'
-                }}
-                whileHover={{ y: -4 }}
-                transition={{ duration: 0.4, delay: index * 0.06 }}
-                className="bento-card"
+            <div
+              ref={carouselRef}
+              onScroll={handleCarouselScroll}
+              className="apple-carousel-track"
+              style={{
+                display: 'flex',
+                gap: 'clamp(1rem, 2vw, 1.75rem)',
+                overflowX: 'auto',
+                scrollSnapType: 'x mandatory',
+                scrollBehavior: 'smooth',
+                paddingTop: '1rem',
+                paddingBottom: '1.75rem',
+                paddingLeft: 'calc(50vw - min(260px, 38vw))',
+                paddingRight: 'calc(50vw - min(260px, 38vw))',
+                WebkitOverflowScrolling: 'touch',
+                scrollbarWidth: 'none',
+                msOverflowStyle: 'none',
+                alignItems: 'stretch',
+              }}
+            >
+              {pricingData[activeCategory].map((plan, index) => {
+                const isActive = carouselIndex === index;
+                return (
+                  <motion.div
+                    key={plan.name}
+                    onClick={() => scrollToCard(index)}
+                    animate={{
+                      scale: isActive ? 1 : 0.93,
+                      opacity: isActive ? 1 : 0.55,
+                      borderColor: isActive
+                        ? 'var(--accent-color)'
+                        : 'var(--border-subtle)',
+                    }}
+                    transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                    className="bento-card apple-carousel-card"
+                    style={{
+                      flex: '0 0 min(520px, 76vw)',
+                      scrollSnapAlign: 'center',
+                      padding: 'clamp(1.5rem, 3.5vw, 2.25rem)',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      justifyContent: 'space-between',
+                      background: 'var(--bg-surface)',
+                      boxShadow: isActive
+                        ? '0 24px 54px rgba(0, 0, 0, 0.24)'
+                        : 'var(--card-shadow)',
+                      cursor: 'pointer',
+                      position: 'relative',
+                    }}
+                  >
+                    <div>
+                      {/* Top Row: Icon + Recommended Pill */}
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.4rem' }}>
+                        <div style={{
+                          width: '44px',
+                          height: '44px',
+                          borderRadius: '14px',
+                          background: 'var(--accent-soft)',
+                          color: 'var(--accent-color)',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}>
+                          {plan.icon}
+                        </div>
+                        {plan.popular && (
+                          <span style={{
+                            background: 'var(--accent-color)',
+                            color: '#fff',
+                            padding: '0.28rem 0.8rem',
+                            fontSize: '0.72rem',
+                            fontWeight: 700,
+                            borderRadius: '999px',
+                          }}>
+                            Recommended
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Title & Subtitle */}
+                      <h3 style={{ fontSize: '1.45rem', fontWeight: 800, marginBottom: '0.45rem', color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
+                        {plan.name}
+                      </h3>
+                      <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginBottom: '1.5rem', lineHeight: 1.55 }}>
+                        {plan.description}
+                      </p>
+
+                      {/* Price Block */}
+                      <div style={{
+                        padding: '1.1rem 1.2rem',
+                        borderRadius: '16px',
+                        background: 'var(--primary-color)',
+                        border: '1px solid var(--border-subtle)',
+                        marginBottom: '1.5rem',
+                      }}>
+                        <div style={{ fontSize: 'clamp(1.45rem, 3.2vw, 1.75rem)', fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
+                          {currency === 'USD' ? plan.usdRange : plan.range}
+                        </div>
+                        <div style={{ fontSize: '0.8rem', color: 'var(--accent-color)', fontWeight: 600, marginTop: '0.35rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                          <Clock size={13} /> One-time build · {plan.duration}
+                        </div>
+                      </div>
+
+                      {/* Clean Feature List */}
+                      <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 1.5rem 0', display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+                        {plan.features.slice(0, 5).map((feature, i) => (
+                          <li key={i} style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
+                            <CheckCircle2 size={15} style={{ color: 'var(--accent-color)', flexShrink: 0 }} />
+                            <span>{feature}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    {/* Bottom Tags + CTA */}
+                    <div>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', marginBottom: '1.25rem' }}>
+                        {plan.samples.slice(0, 3).map((sample, i) => (
+                          <span key={i} style={{
+                            fontSize: '0.73rem',
+                            background: 'var(--bg-muted)',
+                            padding: '0.28rem 0.65rem',
+                            borderRadius: '999px',
+                            color: 'var(--text-secondary)',
+                          }}>
+                            {sample}
+                          </span>
+                        ))}
+                      </div>
+
+                      <Link
+                        to="/contact"
+                        onClick={(e) => e.stopPropagation()}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          gap: '0.45rem',
+                          width: '100%',
+                          padding: '0.85rem 1.25rem',
+                          borderRadius: '999px',
+                          background: isActive ? 'var(--btn-solid-bg)' : 'var(--bg-muted)',
+                          color: isActive ? 'var(--btn-solid-text)' : 'var(--text-primary)',
+                          fontWeight: 600,
+                          fontSize: '0.88rem',
+                          textDecoration: 'none',
+                          transition: 'all 0.2s ease',
+                        }}
+                      >
+                        Start with {plan.name} <ArrowRight size={15} />
+                      </Link>
+                    </div>
+                  </motion.div>
+                );
+              })}
+            </div>
+
+            {/* Apple-style Dots + Prev/Next Controls */}
+            <div style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '1rem',
+              marginTop: '0.75rem',
+            }}>
+              <button
+                onClick={() => scrollToCard(Math.max(0, carouselIndex - 1))}
+                disabled={carouselIndex === 0}
+                aria-label="Previous plan"
                 style={{
-                  padding: '2.25rem',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  height: '100%',
-                  background: selectedPlan.name === plan.name ? 'var(--bg-muted)' : 'var(--bg-surface)',
-                  cursor: 'pointer',
-                  position: 'relative'
+                  width: '38px',
+                  height: '38px',
+                  borderRadius: '999px',
+                  background: 'var(--bg-surface)',
+                  border: '1px solid var(--border-subtle)',
+                  color: 'var(--text-primary)',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: carouselIndex === 0 ? 'not-allowed' : 'pointer',
+                  opacity: carouselIndex === 0 ? 0.35 : 1,
+                  transition: 'opacity 0.2s ease, border-color 0.2s ease',
                 }}
               >
-                {plan.popular && (
-                  <div style={{
-                    position: 'absolute',
-                    top: '1.25rem',
-                    right: '1.25rem',
-                    background: 'var(--accent-color)',
-                    color: '#fff',
-                    padding: '0.25rem 0.75rem',
-                    fontSize: '0.72rem',
-                    fontWeight: 700,
-                    borderRadius: '999px',
-                  }}>
-                    Recommended
-                  </div>
-                )}
+                <ChevronLeft size={18} />
+              </button>
 
-                <div style={{ color: 'var(--accent-color)', marginBottom: '1.25rem' }}>
-                  {plan.icon}
-                </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                {pricingData[activeCategory].map((plan, idx) => (
+                  <button
+                    key={plan.name}
+                    onClick={() => scrollToCard(idx)}
+                    aria-label={`View ${plan.name}`}
+                    style={{
+                      width: carouselIndex === idx ? '24px' : '8px',
+                      height: '8px',
+                      borderRadius: '999px',
+                      border: 'none',
+                      padding: 0,
+                      cursor: 'pointer',
+                      background: carouselIndex === idx ? 'var(--accent-color)' : 'var(--border-strong)',
+                      transition: 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
+                    }}
+                  />
+                ))}
+              </div>
 
-                <h3 style={{ fontSize: '1.4rem', fontWeight: 800, marginBottom: '0.5rem', color: 'var(--text-primary)' }}>
-                  {plan.name}
-                </h3>
-
-                <div style={{ marginBottom: '1.25rem' }}>
-                  <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: '0.25rem' }}>
-                    Estimated Investment
-                  </div>
-                  <div style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--text-primary)' }}>
-                    {plan.range}
-                  </div>
-                  <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '0.2rem' }}>
-                    Total project cost
-                  </div>
-                  <div style={{ fontSize: '0.82rem', color: 'var(--accent-color)', fontWeight: 600, marginTop: '0.45rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                    <Clock size={13} /> Delivery: {plan.duration}
-                  </div>
-                </div>
-
-                <p style={{ fontSize: '0.92rem', color: 'var(--text-secondary)', marginBottom: '1.75rem', lineHeight: 1.6 }}>
-                  {plan.description}
-                </p>
-
-                <div style={{ flexGrow: 1, marginBottom: '1rem' }}>
-                  <div style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.9rem' }}>
-                    What’s Included
-                  </div>
-                  <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '0.7rem', marginBottom: '1.75rem' }}>
-                    {plan.features.map((feature, i) => (
-                      <li key={i} style={{ display: 'flex', alignItems: 'start', gap: '0.65rem', fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
-                        <CheckCircle2 size={16} style={{ color: 'var(--accent-color)', flexShrink: 0, marginTop: '0.15rem' }} />
-                        <span>{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  <div style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '1rem' }}>
-                    Project Milestones
-                  </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                    {plan.monthlyBreakdown.map((item, i) => (
-                      <div key={i} style={{
-                        position: 'relative',
-                        paddingLeft: '1.5rem',
-                        borderLeft: i === plan.monthlyBreakdown.length - 1 ? 'none' : '1px dashed var(--border-strong)',
-                        paddingBottom: i === plan.monthlyBreakdown.length - 1 ? '0' : '1.1rem'
-                      }}>
-                        <div style={{
-                          position: 'absolute',
-                          left: '-5px',
-                          top: '0.2rem',
-                          width: '9px',
-                          height: '9px',
-                          borderRadius: '50%',
-                          background: 'var(--bg-surface)',
-                          border: '2px solid var(--accent-color)',
-                          zIndex: 1
-                        }} />
-                        <span style={{ color: 'var(--text-primary)', fontWeight: 700, display: 'block', fontSize: '0.82rem', marginBottom: '0.15rem' }}>{item.month}</span>
-                        <span style={{ color: 'var(--text-secondary)', fontSize: '0.82rem', lineHeight: 1.4 }}>{item.focus}</span>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-primary)', marginTop: '1.75rem', marginBottom: '0.75rem' }}>
-                    Example Projects
-                  </div>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem' }}>
-                    {plan.samples.map((sample, i) => (
-                      <span key={i} style={{
-                        fontSize: '0.75rem',
-                        background: 'var(--primary-color)',
-                        padding: '0.3rem 0.65rem',
-                        borderRadius: '999px',
-                        color: 'var(--text-secondary)',
-                        border: '1px solid var(--border-subtle)'
-                      }}>
-                        {sample}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </motion.div>
-            ))}
+              <button
+                onClick={() => scrollToCard(Math.min(pricingData[activeCategory].length - 1, carouselIndex + 1))}
+                disabled={carouselIndex === pricingData[activeCategory].length - 1}
+                aria-label="Next plan"
+                style={{
+                  width: '38px',
+                  height: '38px',
+                  borderRadius: '999px',
+                  background: 'var(--bg-surface)',
+                  border: '1px solid var(--border-subtle)',
+                  color: 'var(--text-primary)',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: carouselIndex === pricingData[activeCategory].length - 1 ? 'not-allowed' : 'pointer',
+                  opacity: carouselIndex === pricingData[activeCategory].length - 1 ? 0.35 : 1,
+                  transition: 'opacity 0.2s ease, border-color 0.2s ease',
+                }}
+              >
+                <ChevronRight size={18} />
+              </button>
+            </div>
           </motion.div>
         </AnimatePresence>
 
@@ -538,7 +737,7 @@ const FreelancePage = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             className="bento-card"
-            style={{ padding: '2.25rem' }}
+            style={{ padding: 'clamp(1.4rem, 4vw, 2.25rem)' }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.75rem', color: 'var(--accent-color)' }}>
               <HelpCircle size={22} />
@@ -578,7 +777,7 @@ const FreelancePage = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             className="bento-card"
-            style={{ padding: '2.25rem' }}
+            style={{ padding: 'clamp(1.4rem, 4vw, 2.25rem)' }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.75rem', color: 'var(--accent-color)' }}>
               <Activity size={22} />
@@ -645,7 +844,7 @@ const FreelancePage = () => {
                 Basic Maintenance
               </div>
               <div style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '0.5rem' }}>
-                ₹6,000 – ₹10,000 / mo
+                {currency === 'USD' ? '$150 – $250 / mo' : '₹6,000 – ₹10,000 / mo'}
               </div>
               <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.55, margin: 0 }}>
                 Uptime monitoring, dependency & security updates, backups, and minor bug fixes.
@@ -657,7 +856,7 @@ const FreelancePage = () => {
                 Growth & Feature Support
               </div>
               <div style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '0.5rem' }}>
-                ₹12,000 – ₹22,000 / mo
+                {currency === 'USD' ? '$300 – $550 / mo' : '₹12,000 – ₹22,000 / mo'}
               </div>
               <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.55, margin: 0 }}>
                 Everything in Basic plus priority support, performance tuning, and ongoing UI/feature updates.
@@ -686,7 +885,7 @@ const FreelancePage = () => {
           className="bento-card"
           style={{
             marginTop: '2.5rem',
-            padding: '2.25rem',
+            padding: 'clamp(1.4rem, 4vw, 2.25rem)',
             background: 'var(--bg-muted)',
           }}
         >
@@ -716,6 +915,59 @@ const FreelancePage = () => {
           </div>
         </motion.div>
       </div>
+
+      <style>{`
+        .apple-carousel-track::-webkit-scrollbar {
+          display: none;
+        }
+        @media (max-width: 768px) {
+          .freelance-page {
+            padding-top: 90px !important;
+            padding-bottom: 60px !important;
+          }
+          .freelance-principles {
+            flex-direction: column !important;
+            align-items: stretch !important;
+          }
+          .freelance-principle-card {
+            width: 100% !important;
+          }
+          .freelance-how-it-works {
+            margin-bottom: 3.5rem !important;
+          }
+          .freelance-steps-grid {
+            grid-template-columns: 1fr 1fr !important;
+            gap: 0.75rem !important;
+          }
+          .freelance-steps-grid > div:last-child {
+            grid-column: span 2;
+          }
+          .freelance-controls-row {
+            flex-direction: column !important;
+            gap: 0.75rem !important;
+          }
+          .freelance-tabs {
+            width: 100%;
+            max-width: 350px;
+          }
+          .freelance-tab-btn {
+            flex: 1;
+            justify-content: center;
+            padding: 0.55rem 0.65rem !important;
+            font-size: 0.76rem !important;
+            gap: 0.3rem !important;
+          }
+          .freelance-currency-btn {
+            padding: 0.5rem 0.95rem !important;
+            font-size: 0.76rem !important;
+          }
+          .freelance-clarity-banner {
+            border-radius: 14px !important;
+            padding: 0.75rem 1rem !important;
+            font-size: 0.8rem !important;
+          }
+        }
+      `}</style>
     </div>
   );
 };
