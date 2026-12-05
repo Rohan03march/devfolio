@@ -12,6 +12,7 @@ import expenseTrackerImg from '../assets/projectsImages/expensetracker.jpg';
 import ironrootImg from '../assets/projectsImages/ironnrootfitness.png';
 import makeawishImg from '../assets/projectsImages/makeawish.png';
 import sourceoneImg from '../assets/projectsImages/sourceone.png';
+import sourceoneAttendanceImg from '../assets/projectsImages/sourceoneAttendance.webp';
 import amsImg from '../assets/projectsImages/ams.png';
 import appStoreIcon from '../assets/appstore.png';
 import playStoreIcon from '../assets/playstore.png';
@@ -19,11 +20,23 @@ import hypernowImg from '../assets/projectsImages/hypernow.png';
 
 const projects = [
   {
+    title: 'SourceOne Attendance',
+    description:
+      'Smart attendance management mobile app and manager dashboard featuring GPS location tracking, selfie check-in/check-out, employee management, live analytics, Excel/PDF report exports, and real-time notifications.',
+    tech: ['React Native', 'Firebase', 'GPS & Selfie Auth', 'Manager Dashboard'],
+    image: sourceoneAttendanceImg,
+    fit: 'contain',
+    bg: '#f8f5f6',
+    playStore:
+      'https://play.google.com/store/apps/details?id=com.sourceone.attendanceapp&pcampaignid=web_share',
+  },
+  {
     title: 'ISKCON Pilgrimage',
     description:
       'A comprehensive mobile application designed to enhance the pilgrimage experience for devotees. Provides seamless access to temple information, darshan schedules, festival details, and community features.',
     tech: ['React Native', 'Firebase', 'Notify', 'Razorpay'],
     image: iskconImg,
+    bg: '#070606',
     playStore: 'https://play.google.com/store/search?q=iskcon+pilgrimage&c=apps&hl=en_IN',
     appStore: 'https://apps.apple.com/in/app/iskcon-pilgrimage/id6503705676',
   },
@@ -33,6 +46,7 @@ const projects = [
       'A comprehensive mobile application designed to enhance the book marathon experience for devotees, offering seamless access to marathon schedules, tracking, and community features.',
     tech: ['React Native', 'Firebase', 'Notify', 'Razorpay'],
     image: bookImg,
+    bg: '#070606',
     playStore: 'https://play.google.com/store/apps/details?id=org.iskblr.brihat.mridanga&hl=en_IN',
     appStore: 'https://apps.apple.com/in/app/brihat-mridanga/id6738488694',
   },
@@ -42,6 +56,7 @@ const projects = [
       'Built an expense splitter app to manage shared expenses, calculate balances, and track payments between multiple users in real time.',
     tech: ['React Native', 'Firebase', 'Cloudinary'],
     image: expenseSplitterImg,
+    bg: 'linear-gradient(135deg, #0e8b7d 0%, #b8e6ed 100%)',
     github: 'https://github.com/Rohan03march/expenseSpitter',
   },
   {
@@ -50,6 +65,7 @@ const projects = [
       'Full-featured e-commerce mobile app with authentication, product management, cart, orders and Razorpay payments using Clerk and Supabase.',
     tech: ['React Native', 'Supabase', 'Clerk', 'Razorpay'],
     image: hypekartImg,
+    bg: 'linear-gradient(135deg, #dceefb 0%, #cbe3f7 100%)',
     github: 'https://github.com/yourusername/hypekart',
   },
   {
@@ -58,6 +74,7 @@ const projects = [
       'Social media application where users can create profiles, share posts, upload images, like and comment on posts, and connect with other users in real time.',
     tech: ['React Native', 'Convex', 'Clerk'],
     image: huddleImg,
+    bg: '#080a0f',
     github: 'https://github.com/Rohan03march/Huddle-',
   },
   {
@@ -66,6 +83,7 @@ const projects = [
       'Mobile expense tracker helping users record daily expenses, categorize spending, and monitor overall financial activity with a clean interface.',
     tech: ['React Native', 'Firebase', 'Cloudinary'],
     image: expenseTrackerImg,
+    bg: '#163a42',
     github: 'https://github.com/Rohan03march/expenseTrackerApp',
   },
   {
@@ -74,6 +92,7 @@ const projects = [
       'Fitness business website showcasing training programs, services, and contact information so clients can explore plans and connect online.',
     tech: ['React Native', 'Firebase', 'Cloudinary'],
     image: ironrootImg,
+    bg: '#0a0a0d',
     github: 'https://github.com/Rohan03march/Ironnrootfitness',
     live: 'https://ironnrootfitness.com',
   },
@@ -83,6 +102,7 @@ const projects = [
       'Online chocolate e-commerce platform with product browsing, cart management, and integrated Razorpay checkout.',
     tech: ['Next.js', 'TypeScript', 'MongoDB', 'Cloudinary', 'Razorpay'],
     image: makeawishImg,
+    bg: '#170e09',
     github: 'https://github.com/Rohan03march/makeawish',
     live: 'https://mymakeawish.vercel.app',
   },
@@ -92,6 +112,7 @@ const projects = [
       'Corporate website for a manpower and recruitment firm showcasing services, company profile, and client contact workflows.',
     tech: ['HTML', 'CSS', 'JavaScript'],
     image: sourceoneImg,
+    bg: '#140f13',
     github: 'https://github.com/Rohan03march/SourceoneWeb',
     live: 'https://sourceone.in',
   },
@@ -101,6 +122,7 @@ const projects = [
       'Asset management system web application built with clean UI, real-time data handling, and integrated payment workflows.',
     tech: ['HTML', 'CSS', 'JavaScript', 'Firebase', 'Razorpay'],
     image: amsImg,
+    bg: '#131b2e',
     github: 'https://github.com/Rohan03march/AMS',
     live: 'https://assethub-one.vercel.app',
   },
@@ -110,6 +132,7 @@ const projects = [
       'Responsive company website for a logistics and quick-commerce platform showcasing services and business solutions.',
     tech: ['React', 'Tailwind CSS', 'EmailJS'],
     image: hypernowImg,
+    bg: '#070c18',
     github: 'https://github.com/Rohan03march/Hypernow',
     live: 'https://hypernow.co.in',
   },
@@ -145,8 +168,7 @@ const ProjectRow = ({ project, index }) => {
     restDelta: 0.001,
   });
 
-  // Subtle image & card parallax
-  const imgY = useTransform(smoothProgress, [0, 1], ['-10%', '10%']);
+  // Subtle card parallax
   const cardY = useTransform(smoothProgress, [0, 1], [isReversed ? 35 : 20, isReversed ? -35 : -20]);
 
   return (
@@ -173,19 +195,24 @@ const ProjectRow = ({ project, index }) => {
             borderRadius: '16px',
             overflow: 'hidden',
             height: 'clamp(230px, 32vw, 340px)',
-            background: 'var(--bg-muted)',
+            background: project.bg || 'var(--bg-muted)',
+            border: '1px solid var(--border-subtle)',
+            padding: '0.5rem',
             position: 'relative',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
           }}
           className="project-showcase-media"
         >
-          <motion.img
+          <img
             src={project.image}
             alt={project.title}
             style={{
               width: '100%',
-              height: '115%',
-              objectFit: 'cover',
-              y: imgY,
+              height: '100%',
+              objectFit: 'contain',
+              borderRadius: '10px',
             }}
           />
         </div>
